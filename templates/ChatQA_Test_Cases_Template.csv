@@ -1,0 +1,3 @@
+scenario_name,target_url,goal,business_logic,user_type,customer_name,guardian_or_contact,phone,date_of_birth,request_reason
+TC-01: New User Onboarding & Booking,https://www.evoberry.ai/chat/boj59kjb,Complete onboarding as a brand-new user with fresh generated data,Collect all required details once; show summary and ask confirmation before finalizing,New,AUTO,AUTO,AUTO,AUTO,General checkup
+TC-02: Returning User Lookup (Chained),https://www.evoberry.ai/chat/boj59kjb,Return as an existing user with {{new_phone}} and verify profile recognition,Recognize existing profile created in TC-01 without re-asking onboarding questions,Existing,{{new_name}},{{new_parent_name}},{{new_phone}},{{new_dob}},Follow-up visit

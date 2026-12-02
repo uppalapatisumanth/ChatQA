@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Apex Health Clinic - Online Assistant</title>
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+    <div class="clinic-header">
+        <h1>Apex Health Clinic</h1>
+        <p>Virtual Patient Receptionist</p>
+    </div>
+
+    <div id="chat-container">
+        <div class="chat-header">
+            <span class="status-indicator online"></span>
+            <span>Clinic Assistant</span>
+        </div>
+        
+        <div id="chat-messages">
+            <div class="message bot">
+                <div class="bubble">Hello! Welcome to Apex Health Clinic. How can I assist you today?</div>
+                <div class="time">Just now</div>
+            </div>
+        </div>
+
+        <div class="chat-input-row">
+            <input type="text" id="chat-input" placeholder="Type your message here..." autocomplete="off">
+            <button id="send-btn">Send</button>
+        </div>
+    </div>
+
+    <script src="/static/chat.js"></script>
+</body>
+</html>

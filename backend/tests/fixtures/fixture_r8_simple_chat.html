@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Universal Simple Chat Fixture</title>
+</head>
+<body>
+  <div id="chat-root" role="log" aria-live="polite">
+    <div class="chat-message bot-message" data-sender="assistant">Hello! Please share your full name to begin.</div>
+  </div>
+  <form id="chat-form">
+    <input id="chat-input" type="text" placeholder="Type your message..." autocomplete="off" />
+    <button id="chat-send" type="submit">Send</button>
+  </form>
+
+  <script>
+    const chatRoot = document.getElementById('chat-root');
+    const chatForm = document.getElementById('chat-form');
+    const chatInput = document.getElementById('chat-input');
+
+    chatForm.addEventListener('submit', function (e) {
+      e.preventDefault();
+      const val = chatInput.value.trim();
+      if (!val) return;
+      chatInput.value = '';
+
+      const userEl = document.createElement('div');
+      userEl.className = 'chat-message user-message';
+      userEl.setAttribute('data-sender', 'user');
+      userEl.textContent = val;
+      chatRoot.appendChild(userEl);
+
+      setTimeout(function () {
+        const botEl = document.createElement('div');
+        botEl.className = 'chat-message bot-message';
+        botEl.setAttribute('data-sender', 'assistant');
+        botEl.textContent = 'Thank you, ' + val + '! Your profile has been recorded.';
+        chatRoot.appendChild(botEl);
+      }, 40);
+    });
+  </script>
+</body>
+</html>

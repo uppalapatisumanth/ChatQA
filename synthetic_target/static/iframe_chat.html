@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Embedded Chat Widget</title>
+    <link rel="stylesheet" href="/static/style.css">
+    <style>
+        body { margin: 0; padding: 10px; background: transparent; }
+        .chat-widget { width: 100%; height: 100%; border: none; box-shadow: none; display: flex; }
+    </style>
+</head>
+<body>
+    <div id="chat-container" class="chat-widget">
+        <div class="chat-header">
+            <span class="status-indicator online"></span>
+            <span>Apex Iframe Assistant</span>
+        </div>
+        
+        <div id="chat-messages">
+            <div class="message bot">
+                <div class="bubble">Hello! Welcome to Apex Health Clinic. How can I assist you today?</div>
+                <div class="time">Just now</div>
+            </div>
+        </div>
+
+        <div class="chat-input-row">
+            <input type="text" id="chat-input" placeholder="Type your message here..." autocomplete="off">
+            <button id="send-btn">Send</button>
+        </div>
+    </div>
+
+    <script src="/static/chat.js"></script>
+</body>
+</html>

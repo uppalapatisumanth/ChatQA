@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Round 9 Console-Error Chat Fixture</title>
+</head>
+<body>
+  <div id="chat-root" role="log" aria-live="polite"></div>
+  <form id="chat-form">
+    <input id="chat-input" type="text" placeholder="Type your message..." autocomplete="off" />
+    <button id="chat-send" type="submit">Send</button>
+  </form>
+
+  <script>
+    // Query params:
+    //   steps=<N>               number of logical questions (default 4)
+    //   fail_attempts=<a,b,..>  1-based send-attempt numbers that fail. A failing attempt renders a
+    //                           generic DOM error bubble AND logs console.error(...).
+    //   ws_port=<port>          optional. When present, replies come from a local WebSocket server
+    //                           (frames {type:'message'|'error'}); an 'error' frame renders the DOM
+    //                           bubble AND logs console.error(...) (all three signals on one attempt).
+    //   noise=1                 log a console.error on EVERY attempt, including successful ones
+    //                           (unrelated page noise; must never be counted as a target error).
+    const params = new URLSearchParams(window.location.search);
+    const totalSteps = parseInt(params.get('steps') || '4', 10);
+    const failSet = new Set(
+      (params.get('fail_attempts') || '').split(',')
+        .map(function (s) { return parseInt(s.trim(), 10); })
+        .filter(function (n) { return !isNaN(n); })
+    );
+    const wsPort = params.get('ws_port');
+    const noise = params.get('noise') === '1';
+
+    const chatRoot = document.getElementById('chat-root');
+    const chatForm = document.getElementById('chat-form');
+    const chatInput = document.getElementById('chat-input');
+
+    let attemptCounter = 0;
+    let stage = 1;
+
+    function questionText(k) {
+      return 'Question ' + k + ' of ' + totalSteps + ': Please provide answer number ' + k + '.';
+    }
+
+    function addBot(text) {
+      const botEl = document.createElement('div');
+      botEl.className = 'chat-message bot-message';
+      botEl.setAttribute('data-sender', 'assistant');
+      botEl.textContent = text;
+      chatRoot.appendChild(botEl);
+    }
+
+    function addUser(text) {
+      const userEl = document.createElement('div');
+      userEl.className = 'chat-message user-message';
+      userEl.setAttribute('data-sender', 'user');
+      userEl.textContent = text;
+      chatRoot.appendChild(userEl);
+    }
+
+    function renderError() {
+      console.error('chat backend failure: upstream request failed with status 500');
+      addBot('\u26A0\uFE0F Something went wrong. Please try again.');
+    }
+
+    function nextReply(val) {
+      if (stage < totalSteps) {
+        stage += 1;
+        return 'Recorded "' + val + '". ' + questionText(stage);
+      }
+      stage = totalSteps + 1;
+      return 'All ' + totalSteps + ' answers recorded. Session complete.';
+    }
+
+    addBot('Welcome! ' + questionText(1));
+
+    let ws = null;
+    if (wsPort) {
+      ws = new WebSocket('ws://127.0.0.1:' + wsPort + '/chat');
+      ws.addEventListener('message', function (ev) {
+        let data = null;
+        try { data = JSON.parse(ev.data); } catch (e) { return; }
+        if (data && data.type === 'error') {
+          renderError();
+        } else if (data && data.type === 'message') {
+          addBot(data.text);
+        }
+      });
+    }
+
+    chatForm.addEventListener('submit', function (e) {
+      e.preventDefault();
+      const val = chatInput.value.trim();
+      if (!val) return;
+      chatInput.value = '';
+      attemptCounter += 1;
+      const thisAttempt = attemptCounter;
+      addUser(val);
+      if (noise) {
+        console.error('unrelated page noise (analytics beacon blocked) on attempt ' + thisAttempt);
+      }
+      if (ws) {
+        ws.send(JSON.stringify({ text: val }));
+        return;
+      }
+      setTimeout(function () {
+        if (failSet.has(thisAttempt)) {
+          renderError();
+          return;
+        }
+        addBot(nextReply(val));
+      }, 40);
+    });
+  </script>
+</body>
+</html>

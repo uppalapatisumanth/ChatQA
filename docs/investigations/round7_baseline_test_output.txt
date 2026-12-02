@@ -1,0 +1,260 @@
+============================= test session starts =============================
+platform win32 -- Python 3.11.9, pytest-8.2.2, pluggy-1.6.0
+rootdir: D:\chatQa
+configfile: pyproject.toml
+testpaths: backend/tests
+plugins: anyio-4.15.1, base-url-2.1.0, html-4.1.1, metadata-3.1.1, playwright-0.7.2, socket-0.8.1
+collected 732 items / 19 deselected / 713 selected
+
+backend\tests\e2e\test_autonomous_agent.py ..............                [  1%]
+backend\tests\e2e\test_autonomous_navigation.py .                        [  2%]
+backend\tests\e2e\test_vertical_slice.py ..                              [  2%]
+backend\tests\unit\test_agent_state.py .................                 [  4%]
+backend\tests\unit\test_ai_user_dynamic.py .                             [  4%]
+backend\tests\unit\test_anti_stall_guard.py ..                           [  5%]
+backend\tests\unit\test_antibot_boundary.py ............................ [  9%]
+......                                                                   [  9%]
+backend\tests\unit\test_ast_provider_executor_guard.py ...               [ 10%]
+backend\tests\unit\test_attribution_fixtures.py ......                   [ 11%]
+backend\tests\unit\test_black_box_isolation.py ..                        [ 11%]
+backend\tests\unit\test_candidate_ranker.py ..                           [ 11%]
+backend\tests\unit\test_credential_profiles.py ......................... [ 15%]
+............                                                             [ 16%]
+backend\tests\unit\test_domain_models.py ....                            [ 17%]
+backend\tests\unit\test_escalation_path.py ......                        [ 18%]
+backend\tests\unit\test_evidence_intelligence.py ......                  [ 19%]
+backend\tests\unit\test_execution_budgets.py ........................    [ 22%]
+backend\tests\unit\test_external_target_boundary.py .................... [ 25%]
+................                                                         [ 27%]
+backend\tests\unit\test_external_target_validation.py ...............    [ 29%]
+backend\tests\unit\test_final_architecture_audit.py ........             [ 30%]
+backend\tests\unit\test_gemini_integration_and_stabilization.py .......  [ 31%]
+backend\tests\unit\test_generalization.py .........                      [ 33%]
+backend\tests\unit\test_generic_test_data_injection.py ............      [ 34%]
+backend\tests\unit\test_hasher.py ..                                     [ 35%]
+backend\tests\unit\test_intelligent_coverage.py ........                 [ 36%]
+backend\tests\unit\test_llm_call_reduction.py ..                         [ 36%]
+backend\tests\unit\test_llm_semantic_understanding.py .................. [ 38%]
+.......................                                                  [ 42%]
+backend\tests\unit\test_malformed_output_rejection.py ..                 [ 42%]
+backend\tests\unit\test_observer_attribution.py ...........              [ 44%]
+backend\tests\unit\test_observer_attribution_round6.py ...               [ 44%]
+backend\tests\unit\test_observer_robustness.py ..                        [ 44%]
+backend\tests\unit\test_oracle_evaluation.py ........................... [ 48%]
+.......................                                                  [ 51%]
+backend\tests\unit\test_overlay_handler.py ..                            [ 52%]
+backend\tests\unit\test_page_observer.py ...                             [ 52%]
+backend\tests\unit\test_phase3_lifecycle_oracle.py ..........            [ 53%]
+backend\tests\unit\test_phase4a_structured_requirements.py .........     [ 55%]
+backend\tests\unit\test_phase4b_navigation_readiness.py ..........       [ 56%]
+backend\tests\unit\test_privacy_and_fallback.py ...                      [ 56%]
+backend\tests\unit\test_provider_generalization.py .....                 [ 57%]
+backend\tests\unit\test_provider_policy.py ............................. [ 61%]
+.............................                                            [ 65%]
+backend\tests\unit\test_provider_policy_integration.py ................. [ 68%]
+.....                                                                    [ 68%]
+backend\tests\unit\test_provider_resilience.py ...........               [ 70%]
+backend\tests\unit\test_quota_ledger_and_governance.py ..........        [ 71%]
+backend\tests\unit\test_readiness_detector.py ...                        [ 72%]
+backend\tests\unit\test_recovery_engine.py ..                            [ 72%]
+backend\tests\unit\test_recursive_browser_context.py ................... [ 75%]
+..                                                                       [ 75%]
+backend\tests\unit\test_repeated_known_facts.py ............             [ 77%]
+backend\tests\unit\test_round7_defects_and_reporting.py ....             [ 77%]
+backend\tests\unit\test_round7_observer_and_layouts.py .........         [ 78%]
+backend\tests\unit\test_round7_reliability_and_evaluation.py ........... [ 80%]
+.                                                                        [ 80%]
+backend\tests\unit\test_runtime_error_recovery.py .....                  [ 81%]
+backend\tests\unit\test_scenario_generator.py ......                     [ 82%]
+backend\tests\unit\test_secure_credentials.py .........                  [ 83%]
+backend\tests\unit\test_session_isolation.py ........................... [ 87%]
+............                                                             [ 88%]
+backend\tests\unit\test_static_analysis.py ...                           [ 89%]
+backend\tests\unit\test_streaming_response.py .....................      [ 92%]
+backend\tests\unit\test_task_profiles_and_routing.py ...                 [ 92%]
+backend\tests\unit\test_telemetry.py ..                                  [ 92%]
+backend\tests\unit\test_test_data_fidelity_regression.py .........       [ 94%]
+backend\tests\unit\test_transient_error_handling.py ...                  [ 94%]
+backend\tests\unit\test_transport_freshness.py ..........                [ 96%]
+backend\tests\unit\test_universal_target_resolution.py .......           [ 97%]
+backend\tests\unit\test_value_resolution.py ..............               [ 99%]
+backend\tests\unit\test_verdict_precedence.py ....                       [ 99%]
+backend\tests\unit\test_verifier.py ...                                  [100%]
+
+============================== warnings summary ===============================
+backend/tests/e2e/test_autonomous_agent.py::TestQAScenarioModel::test_demo_scenario_valid
+  C:\Users\Quanteon\AppData\Local\Programs\Python\Python311\Lib\site-packages\websockets\legacy\__init__.py:6: DeprecationWarning: websockets.legacy is deprecated; see https://websockets.readthedocs.io/en/stable/howto/upgrade.html for upgrade instructions
+    warnings.warn(  # deprecated in 14.0 - 2024-11-09
+
+backend/tests/e2e/test_autonomous_agent.py::TestQAScenarioModel::test_demo_scenario_valid
+  C:\Users\Quanteon\AppData\Local\Programs\Python\Python311\Lib\site-packages\uvicorn\protocols\websockets\websockets_impl.py:17: DeprecationWarning: websockets.server.WebSocketServerProtocol is deprecated
+    from websockets.server import WebSocketServerProtocol
+
+backend/tests/e2e/test_autonomous_navigation.py::test_autonomous_navigation_failed_recovery_produces_relearn_required
+backend/tests/e2e/test_autonomous_navigation.py::test_autonomous_navigation_failed_recovery_produces_relearn_required
+  D:\chatQa\backend\app\application\navigation\orchestrator.py:111: DeprecationWarning: ChatbotReadinessDetector.assess_readiness() is deprecated and should not be used in production. Use LLMReadinessDetector.assess_readiness() instead.
+    assessment = self.readiness_detector.assess_readiness(page_state)
+
+backend/tests/e2e/test_autonomous_navigation.py::test_autonomous_navigation_failed_recovery_produces_relearn_required
+backend/tests/e2e/test_autonomous_navigation.py::test_autonomous_navigation_failed_recovery_produces_relearn_required
+backend/tests/unit/test_llm_call_reduction.py::test_clear_cut_candidate_bypasses_llm
+  D:\chatQa\backend\app\application\navigation\agent.py:99: DeprecationWarning: ChatbotReadinessDetector.assess_readiness() is deprecated and should not be used in production. Use LLMReadinessDetector.assess_readiness() instead.
+    assessment = self.readiness_detector.assess_readiness(page_state)
+
+backend/tests/e2e/test_autonomous_navigation.py::test_autonomous_navigation_failed_recovery_produces_relearn_required
+  D:\chatQa\backend\app\application\navigation\orchestrator.py:255: DeprecationWarning: ChatbotReadinessDetector.assess_readiness() is deprecated and should not be used in production. Use LLMReadinessDetector.assess_readiness() instead.
+    final_assess = self.readiness_detector.assess_readiness(final_state)
+
+backend/tests/unit/test_oracle_evaluation.py: 20 warnings
+backend/tests/unit/test_phase3_lifecycle_oracle.py: 1 warning
+backend/tests/unit/test_round7_reliability_and_evaluation.py: 8 warnings
+backend/tests/unit/test_universal_target_resolution.py: 2 warnings
+  D:\chatQa\backend\app\application\agent\autonomous_qa_agent.py:4170: DeprecationWarning: RequirementObligationParser.parse() is deprecated and should not be used in production. Use LLM-based structured requirement interpretation instead.
+    state.procedural_obligations = RequirementObligationParser.parse(
+
+backend/tests/unit/test_oracle_evaluation.py: 15 warnings
+  D:\chatQa\backend\app\application\agent\autonomous_qa_agent.py:4149: DeprecationWarning: _detect_affirmative_bot_finalization() is deprecated and should not be used in production. Use LLM-first TransactionLifecycleUnderstanding instead.
+    is_final, _ = self._detect_affirmative_bot_finalization(bot_turns[-1].message)
+
+backend/tests/unit/test_oracle_evaluation.py: 10 warnings
+  D:\chatQa\backend\tests\unit\test_oracle_evaluation.py:1311: DeprecationWarning: RequirementObligationParser.parse() is deprecated and should not be used in production. Use LLM-based structured requirement interpretation instead.
+    state.procedural_obligations = RequirementObligationParser.parse(
+
+backend/tests/unit/test_oracle_evaluation.py: 11 warnings
+backend/tests/unit/test_repeated_known_facts.py: 2 warnings
+backend/tests/unit/test_runtime_error_recovery.py: 6 warnings
+backend/tests/unit/test_value_resolution.py: 2 warnings
+  D:\chatQa\backend\app\application\agent\autonomous_qa_agent.py:3437: DeprecationWarning: _detect_consolidated_summary() is deprecated and should not be used in production. Use LLM-first TransactionLifecycleUnderstanding instead.
+    if self._detect_consolidated_summary(bot_reply, state.qa_memory.tracked_facts, state):
+
+backend/tests/unit/test_oracle_evaluation.py: 11 warnings
+backend/tests/unit/test_repeated_known_facts.py: 2 warnings
+backend/tests/unit/test_runtime_error_recovery.py: 6 warnings
+backend/tests/unit/test_value_resolution.py: 2 warnings
+  D:\chatQa\backend\app\application\agent\autonomous_qa_agent.py:3444: DeprecationWarning: _detect_confirmation_request() is deprecated and should not be used in production. Use LLM-first TransactionLifecycleUnderstanding instead.
+    if self._detect_confirmation_request(bot_reply):
+
+backend/tests/unit/test_oracle_evaluation.py: 11 warnings
+backend/tests/unit/test_repeated_known_facts.py: 2 warnings
+backend/tests/unit/test_runtime_error_recovery.py: 6 warnings
+backend/tests/unit/test_value_resolution.py: 2 warnings
+  D:\chatQa\backend\app\application\agent\autonomous_qa_agent.py:3454: DeprecationWarning: _detect_affirmative_bot_finalization() is deprecated and should not be used in production. Use LLM-first TransactionLifecycleUnderstanding instead.
+    is_final, final_claim = self._detect_affirmative_bot_finalization(bot_reply)
+
+backend/tests/unit/test_oracle_evaluation.py::test_tr_orc_04_yes_after_confirmation_request_is_user_confirmed
+backend/tests/unit/test_oracle_evaluation.py::test_tr_orc_10_complete_compliant_lifecycle_verdict_pass
+  D:\chatQa\backend\app\application\agent\autonomous_qa_agent.py:3301: DeprecationWarning: _detect_explicit_user_confirmation() is deprecated and should not be used in production. Use LLM-first TransactionLifecycleUnderstanding instead.
+    is_user_confirmation = self._detect_explicit_user_confirmation(user_msg, state.qa_memory.lifecycle)
+
+backend/tests/unit/test_oracle_evaluation.py::test_tr_orc_11_paraphrased_requirement_obligation_extraction
+  D:\chatQa\backend\tests\unit\test_oracle_evaluation.py:1562: DeprecationWarning: RequirementObligationParser.parse() is deprecated and should not be used in production. Use LLM-based structured requirement interpretation instead.
+    obligations = RequirementObligationParser.parse([req])
+
+backend/tests/unit/test_provider_policy_integration.py::test_mid_run_fallback_calls_switch_and_reports_local_fallback
+backend/tests/unit/test_provider_policy_integration.py::test_mid_run_fallback_calls_switch_and_reports_local_fallback
+  D:\chatQa\backend\app\application\agent\autonomous_qa_agent.py:800: DeprecationWarning: ChatbotReadinessDetector.assess_readiness() is deprecated and should not be used in production. Use LLMReadinessDetector.assess_readiness() instead.
+    readiness_assessment = self.readiness_detector.assess_readiness(page_state)
+
+backend/tests/unit/test_readiness_detector.py::test_readiness_detector_confirms_ready
+  D:\chatQa\backend\tests\unit\test_readiness_detector.py:26: DeprecationWarning: ChatbotReadinessDetector.assess_readiness() is deprecated and should not be used in production. Use LLMReadinessDetector.assess_readiness() instead.
+    assessment = detector.assess_readiness(state)
+
+backend/tests/unit/test_readiness_detector.py::test_readiness_detector_rejects_incomplete_chatbot
+  D:\chatQa\backend\tests\unit\test_readiness_detector.py:50: DeprecationWarning: ChatbotReadinessDetector.assess_readiness() is deprecated and should not be used in production. Use LLMReadinessDetector.assess_readiness() instead.
+    assessment = detector.assess_readiness(state)
+
+backend/tests/unit/test_readiness_detector.py::test_readiness_detector_identifies_launcher_candidate
+  D:\chatQa\backend\tests\unit\test_readiness_detector.py:66: DeprecationWarning: ChatbotReadinessDetector.assess_readiness() is deprecated and should not be used in production. Use LLMReadinessDetector.assess_readiness() instead.
+    assessment = detector.assess_readiness(state)
+
+backend/tests/unit/test_repeated_known_facts.py::test_repeated_known_fact_detected_and_reused
+  D:\chatQa\backend\tests\unit\test_repeated_known_facts.py:73: DeprecationWarning: _detect_requested_known_fact() is deprecated and should not be used in production. Use LLM-first SemanticChatbotRequest instead.
+    result = agent._detect_requested_known_fact(state, bot_msg)
+
+backend/tests/unit/test_repeated_known_facts.py: 13 warnings
+  D:\chatQa\backend\app\application\agent\autonomous_qa_agent.py:2123: DeprecationWarning: _parse_compound_fact_requests() is deprecated and should not be used in production. Use LLM-first SemanticChatbotRequest compound_items instead.
+    requests = self._parse_compound_fact_requests(state, bot_msg)
+
+backend/tests/unit/test_repeated_known_facts.py::test_repeated_known_fact_detected_and_reused
+  D:\chatQa\backend\tests\unit\test_repeated_known_facts.py:83: DeprecationWarning: _detect_requested_known_fact() is deprecated and should not be used in production. Use LLM-first SemanticChatbotRequest instead.
+    result_age = agent._detect_requested_known_fact(state, bot_msg_age)
+
+backend/tests/unit/test_repeated_known_facts.py::test_repeated_known_fact_after_transient_runtime_error
+  D:\chatQa\backend\tests\unit\test_repeated_known_facts.py:123: DeprecationWarning: _detect_requested_known_fact() is deprecated and should not be used in production. Use LLM-first SemanticChatbotRequest instead.
+    res = agent._detect_requested_known_fact(state, bot_recovery_msg)
+
+backend/tests/unit/test_repeated_known_facts.py::test_repeated_known_fact_with_value_resolver
+  D:\chatQa\backend\tests\unit\test_repeated_known_facts.py:156: DeprecationWarning: _detect_requested_known_fact() is deprecated and should not be used in production. Use LLM-first SemanticChatbotRequest instead.
+    res = agent._detect_requested_known_fact(state, bot_msg)
+
+backend/tests/unit/test_repeated_known_facts.py::test_repeated_known_fact_with_value_resolver
+  D:\chatQa\backend\tests\unit\test_repeated_known_facts.py:164: DeprecationWarning: _detect_requested_known_fact() is deprecated and should not be used in production. Use LLM-first SemanticChatbotRequest instead.
+    res_conf = agent._detect_requested_known_fact(state, bot_msg_conf)
+
+backend/tests/unit/test_repeated_known_facts.py::test_bot_repeatedly_asking_same_known_fact_halts_cleanly
+  D:\chatQa\backend\tests\unit\test_repeated_known_facts.py:184: DeprecationWarning: _detect_requested_known_fact() is deprecated and should not be used in production. Use LLM-first SemanticChatbotRequest instead.
+    res1 = agent._detect_requested_known_fact(state, bot_msg)
+
+backend/tests/unit/test_repeated_known_facts.py::test_bot_repeatedly_asking_same_known_fact_halts_cleanly
+  D:\chatQa\backend\tests\unit\test_repeated_known_facts.py:191: DeprecationWarning: _detect_requested_known_fact() is deprecated and should not be used in production. Use LLM-first SemanticChatbotRequest instead.
+    res2 = agent._detect_requested_known_fact(state, bot_msg)
+
+backend/tests/unit/test_repeated_known_facts.py::test_bot_repeatedly_asking_same_known_fact_halts_cleanly
+  D:\chatQa\backend\tests\unit\test_repeated_known_facts.py:198: DeprecationWarning: _detect_requested_known_fact() is deprecated and should not be used in production. Use LLM-first SemanticChatbotRequest instead.
+    res3 = agent._detect_requested_known_fact(state, bot_msg)
+
+backend/tests/unit/test_repeated_known_facts.py::test_no_domain_leakage_in_known_fact_resolution
+  D:\chatQa\backend\tests\unit\test_repeated_known_facts.py:215: DeprecationWarning: _detect_requested_known_fact() is deprecated and should not be used in production. Use LLM-first SemanticChatbotRequest instead.
+    res_flight = agent._detect_requested_known_fact(travel_state, "Could you provide your flight number?")
+
+backend/tests/unit/test_repeated_known_facts.py::test_no_domain_leakage_in_known_fact_resolution
+  D:\chatQa\backend\tests\unit\test_repeated_known_facts.py:224: DeprecationWarning: _detect_requested_known_fact() is deprecated and should not be used in production. Use LLM-first SemanticChatbotRequest instead.
+    res_asset = agent._detect_requested_known_fact(it_state, "Please specify the asset tag for your device.")
+
+backend/tests/unit/test_repeated_known_facts.py::test_no_domain_leakage_in_known_fact_resolution
+  D:\chatQa\backend\tests\unit\test_repeated_known_facts.py:233: DeprecationWarning: _detect_requested_known_fact() is deprecated and should not be used in production. Use LLM-first SemanticChatbotRequest instead.
+    res_fin = agent._detect_requested_known_fact(fintech_state, "What is your routing number?")
+
+backend/tests/unit/test_repeated_known_facts.py::test_compound_question_two_facts_distinguished
+  D:\chatQa\backend\tests\unit\test_repeated_known_facts.py:251: DeprecationWarning: _parse_compound_fact_requests() is deprecated and should not be used in production. Use LLM-first SemanticChatbotRequest compound_items instead.
+    requests = agent._parse_compound_fact_requests(state, bot_msg)
+
+backend/tests/unit/test_repeated_known_facts.py::test_compound_question_three_facts_distinguished
+  D:\chatQa\backend\tests\unit\test_repeated_known_facts.py:274: DeprecationWarning: _parse_compound_fact_requests() is deprecated and should not be used in production. Use LLM-first SemanticChatbotRequest compound_items instead.
+    requests = agent._parse_compound_fact_requests(state, bot_msg)
+
+backend/tests/unit/test_repeated_known_facts.py::test_known_fact_mentioned_in_outro_not_requested
+  D:\chatQa\backend\tests\unit\test_repeated_known_facts.py:309: DeprecationWarning: _parse_compound_fact_requests() is deprecated and should not be used in production. Use LLM-first SemanticChatbotRequest compound_items instead.
+    requests = agent._parse_compound_fact_requests(state, bot_msg)
+
+backend/tests/unit/test_repeated_known_facts.py::test_known_fact_mentioned_in_outro_not_requested
+  D:\chatQa\backend\tests\unit\test_repeated_known_facts.py:316: DeprecationWarning: _detect_requested_known_fact() is deprecated and should not be used in production. Use LLM-first SemanticChatbotRequest instead.
+    known_res = agent._detect_requested_known_fact(state, bot_msg)
+
+backend/tests/unit/test_repeated_known_facts.py::test_compound_question_age_and_phone_validates_7_as_age
+backend/tests/unit/test_repeated_known_facts.py::test_compound_question_age_and_phone_validates_7_as_age
+backend/tests/unit/test_repeated_known_facts.py::test_compound_question_age_and_phone_validates_7_as_age
+backend/tests/unit/test_repeated_known_facts.py::test_compound_question_known_age_unknown_phone_exact_structural_pattern
+backend/tests/unit/test_value_resolution.py::test_tr04_pre_execution_action_rejection_and_rereasoning
+backend/tests/unit/test_value_resolution.py::test_tr04_pre_execution_action_rejection_and_rereasoning
+  D:\chatQa\backend\app\application\agent\autonomous_qa_agent.py:2770: DeprecationWarning: _parse_compound_fact_requests() is deprecated and should not be used in production. Use LLM-first SemanticChatbotRequest compound_items instead.
+    active_requests = self._parse_compound_fact_requests(state, last_bot_msg)
+
+backend/tests/unit/test_repeated_known_facts.py::test_compound_question_known_age_unknown_phone_exact_structural_pattern
+  D:\chatQa\backend\tests\unit\test_repeated_known_facts.py:396: DeprecationWarning: _detect_requested_known_fact() is deprecated and should not be used in production. Use LLM-first SemanticChatbotRequest instead.
+    assert agent._detect_requested_known_fact(state, bot_msg) is None
+
+backend/tests/unit/test_repeated_known_facts.py::test_domain_neutral_compound_requests_across_domains
+  D:\chatQa\backend\tests\unit\test_repeated_known_facts.py:419: DeprecationWarning: _parse_compound_fact_requests() is deprecated and should not be used in production. Use LLM-first SemanticChatbotRequest compound_items instead.
+    reqs_travel = agent._parse_compound_fact_requests(
+
+backend/tests/unit/test_repeated_known_facts.py::test_domain_neutral_compound_requests_across_domains
+  D:\chatQa\backend\tests\unit\test_repeated_known_facts.py:431: DeprecationWarning: _parse_compound_fact_requests() is deprecated and should not be used in production. Use LLM-first SemanticChatbotRequest compound_items instead.
+    reqs_fin = agent._parse_compound_fact_requests(
+
+backend/tests/unit/test_repeated_known_facts.py::test_domain_neutral_compound_requests_across_domains
+  D:\chatQa\backend\tests\unit\test_repeated_known_facts.py:443: DeprecationWarning: _parse_compound_fact_requests() is deprecated and should not be used in production. Use LLM-first SemanticChatbotRequest compound_items instead.
+    reqs_it = agent._parse_compound_fact_requests(
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+======== 713 passed, 19 deselected, 173 warnings in 257.41s (0:04:17) =========

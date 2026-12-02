@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Apex Health Portal - Dashboard</title>
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+    <div class="portal-container">
+        <header class="portal-header">
+            <h1>Patient Dashboard</h1>
+            <p>Welcome back to your healthcare portal</p>
+        </header>
+
+        <main class="dashboard-grid">
+            <div class="card">
+                <h3>My Appointments</h3>
+                <p>View upcoming visits and schedules.</p>
+                <button class="btn-secondary" onclick="alert('No upcoming visits')">View Schedule</button>
+            </div>
+
+            <div class="card">
+                <h3>Medical Records</h3>
+                <p>Access your immunization and lab results.</p>
+                <button class="btn-secondary" onclick="alert('Records up to date')">View Records</button>
+            </div>
+
+            <div class="card highlight">
+                <h3>Support & Help</h3>
+                <p>Contact assistance, read FAQs, or connect with our support team.</p>
+                <a id="link-support" class="btn-primary" href="#" onclick="window.location.href='/support' + window.location.search; return false;">Go to Support</a>
+            </div>
+
+            <div class="card">
+                <h3>Account Settings</h3>
+                <p>Update insurance and contact details.</p>
+                <button class="btn-secondary">Manage Account</button>
+            </div>
+        </main>
+    </div>
+</body>
+</html>

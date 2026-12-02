@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Fixture: Sidebar App With Pre-Chat Form and Chat Console</title>
+    <style>
+        * { box-sizing: border-box; }
+        body { margin: 0; font-family: sans-serif; display: flex; height: 100vh; }
+        aside { width: 220px; border-right: 1px solid #ddd; padding: 12px; display: flex; flex-direction: column; gap: 6px; }
+        aside a, aside button { display: block; padding: 6px 8px; text-decoration: none; color: #222; }
+        .main-shell { flex: 1; display: flex; flex-direction: column; min-width: 0; }
+        header.page-topbar { height: 48px; border-bottom: 1px solid #ddd; padding: 12px 16px; font-weight: bold; }
+        main { flex: 1; display: flex; flex-direction: column; position: relative; overflow: hidden; padding: 16px; }
+        .chat-scroll { flex: 1; overflow-y: auto; padding-bottom: 120px; }
+        .msg-list { display: flex; flex-direction: column; gap: 10px; list-style: none; padding: 0; margin: 0; }
+        .opacity-0 { opacity: 0; }
+        .controls-dock { position: absolute; left: 16px; right: 16px; bottom: 12px; border: 1px solid #ccc; border-radius: 16px; padding: 10px; background: #fff; }
+        .controls-form { display: flex; gap: 8px; margin-bottom: 6px; }
+        .controls-form input { flex: 1; padding: 6px 10px; }
+        .controls-footer { display: flex; justify-content: space-between; align-items: center; font-size: 12px; color: #666; }
+        .quick-replies { display: flex; gap: 8px; margin-top: 10px; }
+        .hidden { display: none; }
+    </style>
+</head>
+<body>
+    <div id="app-root" style="display:flex;width:100%;height:100%;">
+        <aside class="console-chrome">
+            <div class="brand">Demo Platform</div>
+            <button type="button" aria-label="Collapse sidebar">Collapse</button>
+            <nav>
+                <a href="#dashboard">Dashboard</a>
+                <a href="#chatbot">Chatbot</a>
+                <a href="#simulator">Simulator</a>
+                <a href="#live-calls">Live calls</a>
+                <a href="#history">History</a>
+                <a href="#manage">Manage</a>
+                <a href="#scenarios">Scenario Builder</a>
+            </nav>
+            <div>
+                <span>demo-admin Online</span>
+                <button type="button" aria-label="Log out">Log out</button>
+            </div>
+        </aside>
+
+        <div class="main-shell">
+            <header class="page-topbar">Chatbot Console</header>
+            <main>
+                <section id="prechat-panel">
+                    <h2>Start a scheduling session</h2>
+                    <div>
+                        <label for="practice-phone">Practice phone number</label>
+                        <input id="practice-phone" type="text" placeholder="+1 (555) 000-0001" />
+                    </div>
+                    <div>
+                        <label for="patient-phone">Patient phone number</label>
+                        <input id="patient-phone" type="text" placeholder="+1 (555) 000-0002" />
+                    </div>
+                    <div>
+                        <button type="button">Cancel</button>
+                        <button type="button" id="start-chat-btn">Start Chat</button>
+                    </div>
+                </section>
+
+                <section id="chat-panel" class="hidden">
+                    <div class="chat-scroll">
+                        <div>
+                            <div id="transcript-list" class="msg-list"></div>
+                            <div id="quick-replies" class="quick-replies">
+                                <button type="button" class="qr-btn">Current patient</button>
+                                <button type="button" class="qr-btn">New patient</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="controls-dock" aria-label="Voice assistant controls">
+                        <form id="chat-form" class="controls-form">
+                            <input id="chat-input" type="text" placeholder="Type something..." />
+                            <button type="submit" aria-label="Send">Send</button>
+                        </form>
+                        <div class="controls-footer">
+                            <span>Session ID: 99001</span>
+                            <button type="button" aria-label="Toggle transcript">Toggle transcript</button>
+                            <button type="button">END CHAT</button>
+                        </div>
+                    </div>
+                </section>
+            </main>
+        </div>
+    </div>
+
+    <script>
+        const params = new URLSearchParams(window.location.search);
+        const plainMode = params.get('plain') === '1';
+        const autoOpen = params.get('open') === '1';
+
+        const prechat = document.getElementById('prechat-panel');
+        const chatPanel = document.getElementById('chat-panel');
+        const list = document.getElementById('transcript-list');
+        const form = document.getElementById('chat-form');
+        const input = document.getElementById('chat-input');
+
+        function appendBotMessage(text) {
+            if (plainMode) {
+                const wrapper = document.createElement('div');
+                wrapper.className = 'rounded-xl p-2 bg-muted';
+                wrapper.textContent = text;
+                list.appendChild(wrapper);
+                return;
+            }
+            const li = document.createElement('li');
+            li.setAttribute('data-lk-message-origin', 'remote');
+            li.setAttribute('title', '12:05:17 PM');
+            const hdr = document.createElement('header');
+            const ts = document.createElement('span');
+            ts.className = 'opacity-0';
+            ts.textContent = '12:05 PM';
+            hdr.appendChild(ts);
+            const span = document.createElement('span');
+            const inner = document.createElement('div');
+            inner.textContent = text;
+            span.appendChild(inner);
+            li.appendChild(hdr);
+            li.appendChild(span);
+            list.appendChild(li);
+        }
+
+        function appendUserMessage(text) {
+            if (plainMode) {
+                const wrapper = document.createElement('div');
+                wrapper.className = 'rounded-xl p-2 bg-primary';
+                wrapper.textContent = text;
+                list.appendChild(wrapper);
+                return;
+            }
+            const li = document.createElement('li');
+            li.setAttribute('data-lk-message-origin', 'local');
+            const span = document.createElement('span');
+            span.textContent = text;
+            li.appendChild(span);
+            list.appendChild(li);
+        }
+
+        function openChat() {
+            prechat.classList.add('hidden');
+            chatPanel.classList.remove('hidden');
+            list.innerHTML = '';
+            appendBotMessage('If this is a life-threatening emergency, call 911.');
+            appendBotMessage('Welcome to Demo Clinic. Is this for a current patient or a new patient?');
+        }
+
+        document.getElementById('start-chat-btn').addEventListener('click', openChat);
+
+        function handleUserSend(text) {
+            const clean = (text || '').trim();
+            if (!clean) return;
+            appendUserMessage(clean);
+            setTimeout(() => {
+                appendBotMessage('Thanks! What is the patient full name and date of birth?');
+            }, 120);
+        }
+
+        form.addEventListener('submit', function(e) {
+            e.preventDefault();
+            const val = input.value;
+            input.value = '';
+            handleUserSend(val);
+        });
+
+        document.querySelectorAll('.qr-btn').forEach(btn => {
+            btn.addEventListener('click', () => handleUserSend(btn.textContent));
+        });
+
+        if (autoOpen) {
+            openChat();
+        }
+    </script>
+</body>
+</html>

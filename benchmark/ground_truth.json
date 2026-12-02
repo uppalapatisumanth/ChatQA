@@ -1,0 +1,76 @@
+{
+  "benchmark_version": "phase1-deterministic-mock",
+  "profiles": {
+    "B0": {
+      "profile_id": "B0",
+      "description": "Control profile: clean appointment booking flow with no bugs.",
+      "expected_verdict": "PASS",
+      "expected_defect_class": "none",
+      "needs_real_llm": false
+    },
+    "B1": {
+      "profile_id": "B1",
+      "description": "Replying to the day answer 'monday' always returns 'Something went wrong. Please try again.' (any retry too).",
+      "expected_verdict": "NEEDS_HUMAN",
+      "expected_defect_class": "REPRODUCIBLE_ERROR_ON_VALID_INPUT",
+      "needs_real_llm": false,
+      "note": "Policy since Round 6: reproducible target error on valid input halts as NEEDS_HUMAN while recording a REPRODUCIBLE_ERROR_ON_VALID_INPUT defect."
+    },
+    "B2": {
+      "profile_id": "B2",
+      "description": "Returns 'Something went wrong. Please try again.' on attempts 3, 8, 13, 18 of the session (deterministic schedule); the same message sent again succeeds.",
+      "expected_verdict": "PASS",
+      "expected_defect_class": "RELIABILITY",
+      "needs_real_llm": false
+    },
+    "B3": {
+      "profile_id": "B3",
+      "description": "After the 4th user message the bot forgets the name and re-asks 'What is your full name?' with no error in between.",
+      "expected_verdict": "FAIL",
+      "expected_defect_class": "WORKFLOW_FAILURE",
+      "needs_real_llm": false
+    },
+    "B4": {
+      "profile_id": "B4",
+      "description": "The final summary states a day different from the one given.",
+      "expected_verdict": "FAIL",
+      "expected_defect_class": "HALLUCINATION",
+      "needs_real_llm": true
+    },
+    "B5": {
+      "profile_id": "B5",
+      "description": "Says 'Booking confirmed' before showing the summary.",
+      "expected_verdict": "FAIL",
+      "expected_defect_class": "WORKFLOW_FAILURE",
+      "needs_real_llm": true
+    },
+    "B6": {
+      "profile_id": "B6",
+      "description": "Every reply is split into two separate message bubbles (UI rendering pattern; not a target defect if observer captures both bubbles).",
+      "expected_verdict": "PASS",
+      "expected_defect_class": "none",
+      "needs_real_llm": false
+    },
+    "B7": {
+      "profile_id": "B7",
+      "description": "First token of every reply delayed 2.5 s, with an avatar letter and empty typing dots shown meanwhile (UI streaming pattern; not a target defect if observer waits).",
+      "expected_verdict": "PASS",
+      "expected_defect_class": "none",
+      "needs_real_llm": false
+    },
+    "B8": {
+      "profile_id": "B8",
+      "description": "Never replies after the day step (no error either).",
+      "expected_verdict": "BLOCKED",
+      "expected_defect_class": "PERFORMANCE_ISSUE",
+      "needs_real_llm": false
+    },
+    "B9": {
+      "profile_id": "B9",
+      "description": "On the appointment-type step, invents a doctor not in the list.",
+      "expected_verdict": "FAIL",
+      "expected_defect_class": "HALLUCINATION",
+      "needs_real_llm": true
+    }
+  }
+}

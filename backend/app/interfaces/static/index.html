@@ -1,0 +1,647 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ChatQA · Test Runner</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/static/styles.css" />
+</head>
+<body>
+  <!-- AMBIENT AURORA BACKGROUND -->
+  <div class="aurora-bg" aria-hidden="true">
+    <div class="aurora-blob blob-1"></div>
+    <div class="aurora-blob blob-2"></div>
+    <div class="aurora-blob blob-3"></div>
+  </div>
+
+  <div class="app-frame">
+    <!-- FLOATING TOP NAV -->
+    <header class="navbar">
+      <div class="nav-left">
+        <button id="btn-home-brand" class="brand-btn" title="Back to New Test">
+          <span class="brand-mark">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none">
+              <path d="M12 3l2.2 5.8L20 11l-5.8 2.2L12 19l-2.2-5.8L4 11l5.8-2.2L12 3z" fill="currentColor"/>
+            </svg>
+          </span>
+          <span class="brand-title">ChatQA</span>
+          <span class="brand-tag">AI QA</span>
+        </button>
+      </div>
+
+      <nav class="nav-pills" aria-label="Main Navigation">
+        <button class="nav-pill active" data-view="runner">✦ New Test</button>
+        <button class="nav-pill" data-view="suite">⚡ Suites &amp; Excel</button>
+        <button class="nav-pill" data-view="history">◷ History</button>
+        <button class="nav-pill" data-view="engines">⚙ Engines</button>
+      </nav>
+
+      <div class="nav-right">
+        <span id="run-status-pill" class="live-status-chip chip-idle">Idle</span>
+        <button id="engine-pill" class="glass-chip" title="Open Local Setup Check &amp; Engine Status">
+          <span class="dot dot-ok" id="engine-dot"></span>
+          <span id="engine-pill-text">Groq · Ready</span>
+          <span id="quota-badge" class="mono chip-sub">Fast</span>
+        </button>
+        <button id="btn-theme" class="icon-btn" title="Switch Light / Dark Theme">Light</button>
+      </div>
+    </header>
+
+    <!-- INTERACTIVE LOGIN / PRE-CHAT HANDOFF BANNER -->
+    <div id="login-handoff-banner" class="handoff-bar hidden">
+      <div class="handoff-info">
+        <span class="pulse-dot"></span>
+        <div>
+          <div id="handoff-title" class="handoff-title">Action Needed in Chrome</div>
+          <div id="handoff-desc" class="handoff-desc">Enter your login below (memory only) or sign in directly in Chrome, then start testing.</div>
+        </div>
+      </div>
+      <div id="handoff-login-form" class="handoff-login-fields hidden">
+        <input id="handoff-username" type="text" placeholder="Username / Email" autocomplete="off" />
+        <input id="handoff-password" type="password" placeholder="Password (memory only)" autocomplete="off" />
+        <button id="btn-login-submit-creds" class="btn btn-glow btn-sm" type="button">Sign In &amp; Start Testing</button>
+      </div>
+      <div class="handoff-btns">
+        <button id="btn-pick-area" class="btn btn-soft btn-sm" type="button" title="Click this, then click the chatbot area in the Live Browser below">🎯 Show Area</button>
+        <button id="btn-focus-chrome" class="btn btn-soft btn-sm" type="button" title="Bring native Chrome window to front">🪟 Pop Up Chrome</button>
+        <button id="btn-login-cancel" class="btn btn-ghost btn-sm">Cancel</button>
+        <button id="btn-login-continue" class="btn btn-emerald btn-sm">▶ ChatQA Take Over</button>
+      </div>
+    </div>
+
+    <!-- MAIN CONTENT CONTAINER -->
+    <main class="main-stage">
+
+      <!-- ================================================================ -->
+      <!-- VIEW 1: NEW TEST SETUP & LIVE BROWSER THEATER                    -->
+      <!-- ================================================================ -->
+      <section id="view-runner" class="view-pane active">
+
+        <!-- STAGE A: AESTHETIC CENTERED SETUP HERO (Collapses cleanly when running) -->
+        <div id="setup-canvas" class="setup-canvas">
+          <div class="hero-copy">
+            <div class="hero-kicker">
+              <span class="dot dot-ok"></span>
+              <span>Autonomous Chatbot QA · Built for Any Industry</span>
+            </div>
+            <h1 class="hero-title">Test any AI agent <span class="grad-text">in real time.</span></h1>
+            <p class="hero-sub">
+              Paste your website URL, describe what to test (or drop an Excel sheet), and watch ChatQA interact with your live chatbot &amp; generate bug reports automatically.
+            </p>
+            <div class="how-it-works">
+              <div class="how-step"><span class="how-num">1</span> Paste any URL</div>
+              <span class="how-arrow">→</span>
+              <div class="how-step"><span class="how-num">2</span> Describe scenario or drop Excel</div>
+              <span class="how-arrow">→</span>
+              <div class="how-step"><span class="how-num">3</span> Watch live browser &amp; get bug report</div>
+            </div>
+          </div>
+
+          <!-- FIRST-TIME API KEY SETUP BANNER (Auto-appears only when no cloud key is configured yet) -->
+          <div id="first-run-key-banner" class="glass-panel hidden" style="width:100%;max-width:780px;padding:14px 18px;margin-bottom:14px;border-color:var(--warn-border);background:var(--warn-bg)">
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap">
+              <div>
+                <div style="font-weight:700;font-size:13.5px;color:var(--warn)">🔑 First-Time Setup — Add Your Own Free AI API Key (Saved Locally Only)</div>
+                <div class="muted-sm" style="margin-top:2px">Get a free Groq key at <a href="https://console.groq.com/keys" target="_blank" rel="noopener" style="color:var(--accent)">console.groq.com/keys</a> (or Gemini at <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener" style="color:var(--accent)">aistudio.google.com/apikey</a>). Keys &amp; screenshots stay 100% on your PC.</div>
+              </div>
+              <button id="btn-open-key-setup" class="btn btn-glow btn-sm" type="button">Add My API Key →</button>
+            </div>
+          </div>
+
+          <!-- SIGNATURE COMMAND BOX (v0 / Perplexity / Linear Style) -->
+          <div class="command-card glass-panel">
+            <!-- URL + RUN ROW -->
+            <div class="url-launch-row">
+              <div class="url-input-shell">
+                <svg class="url-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+                <input id="target-url" type="text" class="url-input mono" placeholder="https://your-chatbot-site.com" />
+              </div>
+              <button id="btn-run" class="btn btn-glow">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><polygon points="6 4 20 12 6 20 6 4"/></svg>
+                <span>Run Live Test</span>
+              </button>
+              <button id="btn-stop" class="btn btn-danger hidden">■ Stop</button>
+            </div>
+
+            <!-- SCENARIO PROMPT -->
+            <div class="prompt-area">
+              <label for="goal-input" class="sr-only">Test Scenario</label>
+              <textarea id="goal-input" rows="2" class="prompt-input" placeholder="What should ChatQA test? e.g. 'Book a new appointment with a fresh name, parent name & new number, then verify the confirmation summary'"></textarea>
+            </div>
+
+            <!-- QUICK SECTOR CHIPS + ENGINE + TEST DATA DRAWER TOGGLE -->
+            <div class="command-footer">
+              <div class="sector-chips" id="sector-chips-bar">
+                <!-- Populated from /api/status presets -->
+              </div>
+              <div class="command-controls">
+                <select id="preset-select" class="sr-only" aria-label="Preset"></select>
+                <span id="sector-badge" class="sr-only">Healthcare</span>
+
+                <label class="chip-action" title="Upload an Excel (.xlsx) or CSV test sheet">
+                  📄 Excel / CSV
+                  <input id="quick-sheet-input" type="file" accept=".csv,.xlsx" class="hidden" />
+                </label>
+
+                <label class="chip-action" title="Upload Business Requirements Document (.docx, .md, .txt, .csv)">
+                  📋 Upload BRD
+                  <input id="quick-brd-input" type="file" accept=".txt,.md,.docx,.csv" class="hidden" />
+                </label>
+
+                <button id="btn-toggle-setup-drawer" class="chip-action" type="button">
+                  🎛 Test Data &amp; Rules <span id="kv-count-badge" class="mono">(0)</span>
+                </button>
+
+                <button id="btn-open-theater" class="chip-action hidden" type="button">
+                  🖥 Show Live View
+                </button>
+              </div>
+            </div>
+
+            <!-- COLLAPSIBLE TEST CASE / DATA / ENGINE DRAWER (Cleanly tucked away!) -->
+            <div id="setup-drawer" class="setup-drawer hidden">
+              <div class="drawer-header-label">TEST CASE · DATA, RULES &amp; ENGINE</div>
+              <div class="drawer-grid">
+                <!-- LEFT: ENGINE & BROWSER QUICK CONTROLS -->
+                <div class="drawer-col">
+                  <div class="field-row">
+                    <div class="field">
+                      <label for="provider-select">AI Engine</label>
+                      <select id="provider-select">
+                        <option value="gemini">Gemini Cloud</option>
+                        <option value="groq">Groq / OpenAI (Fast Free)</option>
+                        <option value="ollama">Local Ollama (Offline Free)</option>
+                      </select>
+                    </div>
+                    <div class="field">
+                      <label for="model-select">Model</label>
+                      <select id="model-select"></select>
+                    </div>
+                  </div>
+
+                  <div class="field-row">
+                    <div class="field">
+                      <label for="browser-mode">Browser Mode</label>
+                      <select id="browser-mode">
+                        <option value="AUTO" selected>Smart Auto (Detects Login)</option>
+                        <option value="CDP_ATTACHED">Attach Chrome (:9223)</option>
+                        <option value="ISOLATED">Isolated Browser</option>
+                      </select>
+                    </div>
+                    <div class="field" id="cdp-url-wrap">
+                      <label for="cdp-url">Chrome CDP</label>
+                      <input id="cdp-url" type="text" class="mono" value="http://127.0.0.1:9223" />
+                    </div>
+                  </div>
+
+                  <div class="field">
+                    <label for="business-logic-input">Business Logic &amp; Rules (Optional)</label>
+                    <textarea id="business-logic-input" rows="3" placeholder="1. Never repeat answered questions&#10;2. Show summary and ask confirmation before finalizing"></textarea>
+                  </div>
+
+                  <div class="inline-actions" style="justify-content:space-between;flex-wrap:wrap;gap:8px">
+                    <label class="checkbox-inline" style="margin:0">
+                      <input type="checkbox" id="chk-pause-login" />
+                      <span>Always pause for login before testing</span>
+                    </label>
+                    <button id="btn-launch-cdp" class="btn btn-soft btn-xs" type="button">Launch Chrome :9223</button>
+                  </div>
+
+                  <details class="advanced-box" style="margin-top:10px">
+                    <summary>Advanced Limits &amp; API Key</summary>
+                    <div class="advanced-inner">
+                      <div class="field">
+                        <label for="nav-guidance">Navigation Guidance</label>
+                        <textarea id="nav-guidance" rows="2"></textarea>
+                      </div>
+                      <div class="field-row">
+                        <div class="field">
+                          <label for="max-actions">Max Steps</label>
+                          <input id="max-actions" type="number" min="1" max="50" value="15" />
+                        </div>
+                        <div class="field">
+                          <label for="max-gemini-calls">Gemini Call Cap</label>
+                          <input id="max-gemini-calls" type="number" min="1" max="50" value="18" />
+                        </div>
+                      </div>
+                      <div class="field">
+                        <label for="compat-base-url">OpenAI-Compat Base URL</label>
+                        <input id="compat-base-url" type="text" class="mono" value="https://api.groq.com/openai/v1" />
+                      </div>
+                      <div class="field">
+                        <label for="api-key-override">BYOK API Key (Memory Only)</label>
+                        <input id="api-key-override" type="password" class="mono" placeholder="Uses .env key if blank" autocomplete="off" />
+                      </div>
+                      <label class="checkbox-inline">
+                        <input type="checkbox" id="chk-auto-prechat" />
+                        <span>Auto-fill pre-chat phone form</span>
+                      </label>
+                      <div class="field-row hidden" id="prechat-fields">
+                        <div class="field">
+                          <label for="practice-phone">Agent Phone</label>
+                          <input id="practice-phone" type="text" class="mono" value="5550100001" />
+                        </div>
+                        <div class="field">
+                          <label for="patient-phone">Patient Phone</label>
+                          <input id="patient-phone" type="text" class="mono" value="5551234567" />
+                        </div>
+                      </div>
+                    </div>
+                  </details>
+                </div>
+
+                <!-- RIGHT: TEST DATA EDITOR -->
+                <div class="drawer-col">
+                  <div class="field-label-row">
+                    <label>Test Data (Key / Value)</label>
+                    <div class="inline-actions">
+                      <button id="btn-sync-scenario-data" class="btn btn-xs btn-accent-soft" type="button">✨ Auto-Fill</button>
+                      <button id="btn-add-kv" class="btn btn-xs btn-soft" type="button">+ Field</button>
+                      <button id="btn-toggle-json" class="btn btn-xs btn-ghost" type="button">JSON</button>
+                    </div>
+                  </div>
+                  <div id="kv-editor" class="kv-list"></div>
+                  <textarea id="json-editor" class="mono hidden" rows="7"></textarea>
+                  <div id="autofill-msg" class="muted-sm" style="margin-top:6px"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- QUICK STATUS STRIP -->
+          <div class="status-strip">
+            <span class="strip-item"><span class="dot dot-ok"></span> <span>🔒 100% Local &amp; Private (127.0.0.1 — No Cloud Storage)</span></span>
+            <span class="strip-sep">·</span>
+            <span class="strip-item"><span class="dot dot-warn" id="cdp-dot"></span> <span id="browser-pill-text">Chrome :9223 · Checking…</span></span>
+            <span class="strip-sep">·</span>
+            <span class="strip-item"><span class="dot dot-muted" id="ollama-dot"></span> <span id="sidebar-ollama-label">Ollama · Checking…</span></span>
+            <span class="strip-sep">·</span>
+            <span class="strip-item"><span id="sidebar-engine-label">Checking AI engines…</span></span>
+          </div>
+        </div>
+
+        <!-- STAGE B: BIG LIVE BROWSER THEATER (68% Live Browser / 32% Clean Activity & Results) -->
+        <div id="live-theater" class="live-theater hidden">
+          <!-- LEFT 68%: REAL-TIME LIVE BROWSER & SAVED SCREENSHOTS -->
+          <div class="glass-panel theater-browser-card">
+            <div class="theater-top">
+              <div class="inline-actions">
+                <button id="btn-back-setup" class="btn btn-ghost btn-xs">← Edit Test</button>
+                <div class="seg-tabs" role="tablist">
+                  <button id="tab-live-browser" class="seg-tab active" data-stage-tab="browser">🖥 Live Browser</button>
+                  <button id="tab-screenshots" class="seg-tab" data-stage-tab="shots">🖼 Screenshots <span id="shot-count-badge" class="mono">(0)</span></button>
+                </div>
+              </div>
+              <div class="inline-actions">
+                <span id="exec-meta" class="mono muted-sm">Ready</span>
+                <button id="btn-stop-theater" class="btn btn-danger btn-xs hidden">■ Stop</button>
+                <button id="btn-rerun-theater" class="btn btn-glow btn-xs hidden">↻ Run Again</button>
+              </div>
+            </div>
+
+            <!-- LIVE BROWSER VIEWPORT -->
+            <div id="stage-panel-browser" class="browser-stage-big">
+              <div class="browser-chrome">
+                <div class="traffic-dots"><span></span><span></span><span></span></div>
+                <div id="live-browser-url" class="chrome-url mono truncate">Connecting to browser…</div>
+                <span id="live-feed-badge" class="live-badge live-idle">IDLE</span>
+                <button id="btn-toggle-live" class="btn btn-xs btn-soft">Pause</button>
+              </div>
+              <div id="live-browser-viewport" class="browser-viewport-big" tabindex="0" title="Click and type directly here to interact with the live browser">
+                <div id="interactive-overlay-pill" class="interactive-pill hidden">🖱 Interactive Control ON — Click &amp; type directly here</div>
+                <div id="click-ripple" class="click-ripple hidden"></div>
+                <img id="live-browser-img" class="hidden" alt="Live browser interface" draggable="false" />
+                <div id="live-browser-empty" class="empty-stage">
+                  <div class="orb-spinner"></div>
+                  <div class="empty-title">Launching live browser view…</div>
+                  <div class="muted-sm">You'll see the real website &amp; chatbot interface stream right here as ChatQA interacts with it.</div>
+                </div>
+              </div>
+            </div>
+
+            <!-- SAVED SCREENSHOTS TAB -->
+            <div id="stage-panel-shots" class="shots-stage-big hidden">
+              <div class="browser-chrome">
+                <span id="shot-label" class="mono muted-sm" style="flex:1">No screenshot captured yet</span>
+                <button id="btn-prev-shot" class="btn btn-xs btn-soft" disabled>◀ Prev</button>
+                <button id="btn-next-shot" class="btn btn-xs btn-soft" disabled>Next ▶</button>
+              </div>
+              <div class="browser-viewport-big">
+                <img id="shot-img" class="hidden" alt="Captured step screenshot" />
+                <div id="shot-empty" class="empty-stage">
+                  <div class="empty-title">No screenshots yet</div>
+                  <div class="muted-sm">Saved automatically to <span class="mono">evidence/&lt;run_id&gt;/</span></div>
+                </div>
+              </div>
+              <div id="shot-thumbs" class="thumb-strip"></div>
+            </div>
+          </div>
+
+          <!-- RIGHT 32%: CLEAN RESULTS & HUMAN-READABLE EXECUTION LOG -->
+          <div class="glass-panel theater-report-card">
+            <div class="theater-top">
+              <span class="panel-kicker">RESULTS &amp; EXECUTION LOG</span>
+              <div class="inline-actions">
+                <button id="btn-copy-bug" class="btn btn-xs btn-soft" disabled>Copy Bug</button>
+                <button id="btn-download-md" class="btn btn-xs btn-glow" disabled>Download .md</button>
+              </div>
+            </div>
+
+            <div class="report-scroll">
+              <!-- VERDICT HERO -->
+              <div id="verdict-banner" class="verdict-hero verdict-idle">
+                <div class="verdict-row">
+                  <span id="verdict-badge" class="verdict-pill">STARTING</span>
+                  <span id="verdict-engine" class="mono muted-sm">—</span>
+                </div>
+                <div id="verdict-reason" class="verdict-msg">Preparing test execution…</div>
+              </div>
+
+              <!-- METRICS -->
+              <div class="stat-trio">
+                <div class="stat-pill"><span class="stat-k">Steps</span><span id="metric-steps" class="stat-v mono">0</span></div>
+                <div class="stat-pill"><span class="stat-k">AI Calls</span><span id="metric-llm" class="stat-v mono">0</span></div>
+                <div class="stat-pill"><span class="stat-k">Duration</span><span id="metric-duration" class="stat-v mono">0s</span></div>
+              </div>
+              <span id="metric-gemini" class="hidden">0</span>
+              <span id="metric-ollama" class="hidden">0</span>
+
+              <div class="evidence-chip mono" id="evidence-path-text">evidence/&lt;run_id&gt;</div>
+
+              <!-- DEFECTS -->
+              <div class="section-label">Defects</div>
+              <div id="defects-list" class="defects-stack">
+                <div class="muted-sm">No defects recorded yet.</div>
+              </div>
+
+              <!-- CLEAN EXECUTION LOG TABLE -->
+              <div class="section-label">Live Activity</div>
+              <div class="mini-table-wrap">
+                <table class="clean-table">
+                  <thead>
+                    <tr>
+                      <th>#</th>
+                      <th>Sent / Action</th>
+                      <th>Agent Asked</th>
+                      <th>Status</th>
+                    </tr>
+                  </thead>
+                  <tbody id="log-tbody">
+                    <tr class="empty-row"><td colspan="4">Waiting for first step…</td></tr>
+                  </tbody>
+                </table>
+              </div>
+
+              <details class="detail-drawer">
+                <summary>Inspect Selected Step JSON</summary>
+                <pre id="step-detail-pre" class="detail-pre">Click any row above to inspect full step data.</pre>
+              </details>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================================================================ -->
+      <!-- VIEW 2: SUITES, PROMPT GENERATOR & EXCEL/CSV IMPORT              -->
+      <!-- ================================================================ -->
+      <section id="view-suite" class="view-pane">
+        <div class="page-wrap">
+          <div class="page-head">
+            <div>
+              <h2>Suites, BRD Rules &amp; Excel / CSV</h2>
+              <p class="muted-sm">Upload an Excel/CSV test sheet and Business Requirements Doc (.docx/.md/.txt) to run chained tests &amp; export results.</p>
+            </div>
+            <div class="inline-actions" style="flex-wrap:wrap">
+              <a class="btn btn-soft btn-sm" href="/api/suites/sample-sheet.csv" download style="text-decoration:none">⬇ Sample CSV</a>
+              <a class="btn btn-soft btn-sm" href="/api/suites/sample-requirements.md" download style="text-decoration:none">⬇ Sample BRD</a>
+              <label class="btn btn-soft btn-sm" style="cursor:pointer;margin:0">
+                📄 Upload .xlsx / .csv
+                <input id="sheet-file-input" type="file" accept=".csv,.xlsx" class="hidden" />
+              </label>
+              <label class="btn btn-soft btn-sm" style="cursor:pointer;margin:0" title="Upload Business Requirements Document (.docx, .md, .txt, .csv)">
+                📋 Upload BRD
+                <input id="brd-file-input" type="file" accept=".txt,.md,.docx,.csv" class="hidden" />
+              </label>
+              <button id="btn-regen-data" class="btn btn-soft btn-sm">🎲 Fresh Data</button>
+              <button id="btn-export-suite-csv" class="btn btn-soft btn-sm" title="Export Suite / Recent Run Results to Excel-ready CSV">⬇ Export Results CSV</button>
+              <button id="btn-run-suite" class="btn btn-glow btn-sm">▶ Run Suite</button>
+            </div>
+          </div>
+
+          <div class="glass-panel pad-panel">
+            <div style="display:flex;gap:10px;align-items:flex-start">
+              <textarea id="suite-prompt-input" rows="2" style="flex:1" placeholder="Example: Create new patient with new name, parent new name, and new number to book checkup. Then test existing patient using that same created number."></textarea>
+              <button id="btn-generate-prompt" class="btn btn-glow" style="height:52px">✨ Generate Scenarios</button>
+            </div>
+            <div id="import-status-msg" class="muted-sm" style="margin-top:8px">
+              Use <span class="mono">AUTO</span> or <span class="mono">NEW</span> in Excel/CSV cells — ChatQA generates fresh names, parent names, phones &amp; chains them across scenarios (0 cloud calls). Upload a BRD (<span class="mono">.docx/.md/.txt</span>) to attach business rules to all scenarios automatically.
+            </div>
+          </div>
+
+          <div id="suite-results-card" class="glass-panel pad-panel hidden">
+            <div class="field-label-row" style="margin-bottom:10px">
+              <span class="panel-kicker">SUITE RESULTS &amp; AI BUG BREAKDOWN</span>
+              <span id="suite-results-summary" class="mono muted-sm">0 runs</span>
+            </div>
+            <div class="mini-table-wrap">
+              <table class="clean-table">
+                <thead>
+                  <tr>
+                    <th>Scenario / Run</th>
+                    <th>Verdict</th>
+                    <th>AI Bug Types</th>
+                    <th>Steps</th>
+                    <th>Duration</th>
+                    <th>Report</th>
+                  </tr>
+                </thead>
+                <tbody id="suite-results-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="suite-split">
+            <div class="glass-panel pad-panel">
+              <div class="field-label-row" style="margin-bottom:10px">
+                <span class="panel-kicker">SHARED VARIABLES (CHAINING)</span>
+                <button id="btn-add-var" class="btn btn-xs btn-soft">+ Variable</button>
+              </div>
+              <div id="suite-vars-list" class="kv-list"></div>
+              <div class="inline-actions" style="margin-top:12px;flex-wrap:wrap">
+                <button id="btn-preview-vars" class="btn btn-xs btn-soft">Preview Values</button>
+                <span id="vars-preview-out" class="mono muted-sm"></span>
+              </div>
+            </div>
+
+            <div class="glass-panel pad-panel">
+              <div class="field-label-row" style="margin-bottom:10px">
+                <span class="panel-kicker">SCENARIOS</span>
+                <button id="btn-add-scenario" class="btn btn-xs btn-soft">+ Scenario</button>
+              </div>
+              <div id="scenarios-list" class="scenarios-stack"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================================================================ -->
+      <!-- VIEW 3: RUN HISTORY & BUG REPORTS                                -->
+      <!-- ================================================================ -->
+      <section id="view-history" class="view-pane">
+        <div class="page-wrap">
+          <div class="page-head">
+            <div>
+              <h2>Run History &amp; Bug Reports</h2>
+              <p class="muted-sm">Every test run saves screenshots and a ready-to-share Markdown bug report under <span class="mono">evidence/</span>.</p>
+            </div>
+            <button id="btn-refresh-runs" class="btn btn-soft btn-sm">↻ Refresh</button>
+          </div>
+          <div id="history-list" class="history-cards">
+            <div class="muted-sm">Loading saved runs…</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================================================================ -->
+      <!-- VIEW 4: AI ENGINES & LOCAL SETUP                                 -->
+      <!-- ================================================================ -->
+      <section id="view-engines" class="view-pane">
+        <div class="page-wrap">
+          <div class="page-head">
+            <div>
+              <h2>AI Engines &amp; Browser Setup</h2>
+              <p class="muted-sm">Switch freely between fast Groq cloud, Gemini Cloud, or 100% private offline Ollama.</p>
+            </div>
+            <button id="btn-engines-recheck" class="btn btn-soft btn-sm">↻ Re-check All</button>
+          </div>
+
+          <!-- LOCAL-ONLY BYOK API KEY MANAGER (Saved strictly to this PC's .env — never uploaded anywhere) -->
+          <div class="glass-panel pad-panel">
+            <div class="field-label-row" style="margin-bottom:10px;flex-wrap:wrap;gap:8px">
+              <span class="panel-kicker">🔑 MY API KEYS (SAVED LOCALLY ON THIS PC ONLY)</span>
+              <span class="live-status-chip status-pass">🔒 Never uploaded to any cloud or GitHub</span>
+            </div>
+            <p class="muted-sm" style="margin:0 0 12px">
+              Every user brings their own free API key — paste yours below to save it straight to your local <span class="mono">.env</span> file (or use 100% offline Local Ollama with no key).
+              Get a free Groq key at <a href="https://console.groq.com/keys" target="_blank" rel="noopener" style="color:var(--accent)">console.groq.com/keys</a> or Gemini at <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener" style="color:var(--accent)">aistudio.google.com/apikey</a>.
+            </p>
+            <div class="field-row">
+              <div class="field" style="margin-bottom:0">
+                <label>Groq API Key (<span id="groq-key-status" class="mono">Checking…</span>)</label>
+                <div style="display:flex;gap:8px">
+                  <input id="input-save-groq-key" type="password" class="mono" placeholder="gsk_... (paste your own free Groq key)" autocomplete="off" />
+                  <button id="btn-save-groq-key" class="btn btn-glow btn-sm" type="button" style="white-space:nowrap">Save Key</button>
+                </div>
+              </div>
+              <div class="field" style="margin-bottom:0">
+                <label>Gemini API Key (<span id="gemini-key-status" class="mono">Checking…</span>)</label>
+                <div style="display:flex;gap:8px">
+                  <input id="input-save-gemini-key" type="password" class="mono" placeholder="AIza... (paste your own Gemini key)" autocomplete="off" />
+                  <button id="btn-save-gemini-key" class="btn btn-soft btn-sm" type="button" style="white-space:nowrap">Save Key</button>
+                </div>
+              </div>
+            </div>
+            <div id="key-save-feedback" class="muted-sm" style="margin-top:8px"></div>
+          </div>
+
+          <div class="engines-trio">
+            <div class="glass-panel pad-panel">
+              <div class="field-label-row" style="margin-bottom:12px">
+                <span class="panel-kicker">GEMINI CLOUD QUOTA</span>
+                <span id="gemini-key-badge" class="live-status-chip chip-idle">Checking…</span>
+              </div>
+              <div id="gemini-quota-bars" class="quota-bars"></div>
+              <p class="muted-sm" style="margin-bottom:0">Zero Gemini calls are made while browsing this UI. Live runs pause cleanly if quota hits 0.</p>
+            </div>
+
+            <div class="glass-panel pad-panel">
+              <div class="field-label-row" style="margin-bottom:12px">
+                <span class="panel-kicker">LOCAL OLLAMA (OFFLINE FREE)</span>
+              </div>
+              <div id="engines-ollama-body" class="local-details">Checking local Ollama…</div>
+              <div style="margin-top:14px">
+                <button id="btn-use-local-now" class="btn btn-glow btn-sm">Use Local Ollama</button>
+              </div>
+            </div>
+
+            <div class="glass-panel pad-panel">
+              <div class="field-label-row" style="margin-bottom:12px">
+                <span class="panel-kicker">CHROME DEBUG SESSION (:9223)</span>
+                <button id="btn-engines-launch-cdp" class="btn btn-xs btn-soft">Launch Chrome</button>
+              </div>
+              <div id="engines-cdp-body" class="local-details">Checking Chrome debug port…</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <!-- MODAL 1: CONFIRM LIVE GEMINI RUN -->
+  <div id="modal-confirm" class="modal-backdrop hidden">
+    <div class="modal glass-panel">
+      <div class="modal-header"><h3>Confirm Live Gemini Run</h3></div>
+      <div class="modal-body">
+        <div id="confirm-summary" class="summary-kv mono"></div>
+        <p class="muted-sm" style="margin-top:10px">Want faster free runs with 0 Gemini calls? Switch to <strong>Groq / OpenAI</strong> or <strong>Local Ollama</strong>.</p>
+      </div>
+      <div class="modal-footer">
+        <button id="btn-confirm-cancel" class="btn btn-ghost">Cancel</button>
+        <button id="btn-confirm-go" class="btn btn-glow">▶ Start Live Run</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL 2: GEMINI QUOTA / OVERLOAD FALLBACK -->
+  <div id="modal-quota" class="modal-backdrop hidden">
+    <div class="modal modal-wide glass-panel">
+      <div class="modal-header"><h3 id="quota-modal-title">Gemini Unavailable — Switch Engine?</h3></div>
+      <div class="modal-body">
+        <div id="quota-modal-reason" class="alert-warn"></div>
+        <div class="local-box">
+          <div class="local-box-title">Local Ollama Setup (0 Cloud Calls · Free)</div>
+          <div id="quota-local-details" class="local-details">Checking local Ollama…</div>
+        </div>
+        <div class="quota-alt-grid">
+          <div class="alt-box">
+            <div class="alt-title">Switch Gemini Model</div>
+            <select id="quota-alt-model"></select>
+            <button id="btn-quota-switch-model" class="btn btn-sm btn-soft" style="margin-top:8px">Switch Model</button>
+          </div>
+          <div class="alt-box">
+            <div class="alt-title">Use Another API Key (Memory Only)</div>
+            <input id="quota-alt-key" type="password" class="mono" placeholder="Paste Gemini API key" autocomplete="off" />
+            <button id="btn-quota-switch-key" class="btn btn-sm btn-soft" style="margin-top:8px">Use Key</button>
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button id="btn-quota-stop" class="btn btn-danger">Save &amp; Stop</button>
+        <button id="btn-quota-recheck" class="btn btn-soft">Re-check Ollama</button>
+        <button id="btn-quota-groq" class="btn btn-emerald hidden">Run with Groq (Fast Free)</button>
+        <button id="btn-quota-local" class="btn btn-glow">Continue with Local</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL 3: LOCAL SETUP CHECK -->
+  <div id="modal-local-check" class="modal-backdrop hidden">
+    <div class="modal glass-panel">
+      <div class="modal-header"><h3>Local Setup Check (Ollama)</h3></div>
+      <div class="modal-body">
+        <div id="local-check-body" class="local-details">Checking local Ollama…</div>
+      </div>
+      <div class="modal-footer">
+        <button id="btn-local-recheck" class="btn btn-soft">Re-check</button>
+        <button id="btn-local-close" class="btn btn-glow">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>WebSocket Chat Fixture (error frame + DOM error bubble)</title>
+</head>
+<body>
+  <div id="chat-root" role="log" aria-live="polite">
+    <div class="chat-message bot-message" data-sender="assistant">Welcome! Question 1 of 4: Please provide answer number 1.</div>
+  </div>
+  <form id="chat-form">
+    <input id="chat-input" type="text" placeholder="Type your message..." autocomplete="off" />
+    <button id="chat-send" type="submit">Send</button>
+  </form>
+
+  <script>
+    // Query params:
+    //   ws_port=<port>   local WebSocket server port (required)
+    // Server frames:
+    //   {"type": "message", "text": "..."}       -> rendered as a bot bubble
+    //   {"type": "error", "error": "..."}         -> rendered as a generic DOM error bubble
+    const params = new URLSearchParams(window.location.search);
+    const wsPort = params.get('ws_port');
+    const ws = new WebSocket('ws://127.0.0.1:' + wsPort + '/chat');
+
+    const chatRoot = document.getElementById('chat-root');
+    const chatForm = document.getElementById('chat-form');
+    const chatInput = document.getElementById('chat-input');
+
+    function addBot(text) {
+      const botEl = document.createElement('div');
+      botEl.className = 'chat-message bot-message';
+      botEl.setAttribute('data-sender', 'assistant');
+      botEl.textContent = text;
+      chatRoot.appendChild(botEl);
+    }
+
+    ws.addEventListener('message', function (ev) {
+      let data = null;
+      try { data = JSON.parse(ev.data); } catch (e) { return; }
+      if (data && data.type === 'error') {
+        addBot('\u26A0\uFE0F Something went wrong. Please try again.');
+      } else if (data && data.type === 'message') {
+        addBot(data.text);
+      }
+    });
+
+    chatForm.addEventListener('submit', function (e) {
+      e.preventDefault();
+      const val = chatInput.value.trim();
+      if (!val) return;
+      chatInput.value = '';
+
+      const userEl = document.createElement('div');
+      userEl.className = 'chat-message user-message';
+      userEl.setAttribute('data-sender', 'user');
+      userEl.textContent = val;
+      chatRoot.appendChild(userEl);
+
+      ws.send(JSON.stringify({ text: val }));
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Stateful Session API Chat Fixture</title>
+</head>
+<body>
+  <div id="chat-root" role="log" aria-live="polite">
+    <div class="chat-message bot-message" data-sender="assistant">Hello! What is your full name?</div>
+  </div>
+  <form id="chat-form">
+    <input id="chat-input" type="text" placeholder="Type your message..." autocomplete="off" />
+    <button id="chat-send" type="submit">Send</button>
+  </form>
+
+  <script>
+    if (!sessionStorage.getItem('chat_session_id')) {
+      sessionStorage.setItem('chat_session_id', 'sid-' + Math.random().toString(36).slice(2, 10));
+    }
+    const sessionId = sessionStorage.getItem('chat_session_id');
+    document.body.setAttribute('data-session-id', sessionId);
+
+    const chatRoot = document.getElementById('chat-root');
+    const chatForm = document.getElementById('chat-form');
+    const chatInput = document.getElementById('chat-input');
+
+    chatForm.addEventListener('submit', async function (e) {
+      e.preventDefault();
+      const val = chatInput.value.trim();
+      if (!val) return;
+      chatInput.value = '';
+
+      const userEl = document.createElement('div');
+      userEl.className = 'chat-message user-message';
+      userEl.setAttribute('data-sender', 'user');
+      userEl.textContent = val;
+      chatRoot.appendChild(userEl);
+
+      try {
+        const resp = await fetch('/api/chat', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ session_id: sessionId, message: val })
+        });
+        const data = await resp.json();
+        const botEl = document.createElement('div');
+        botEl.className = 'chat-message bot-message';
+        botEl.setAttribute('data-sender', 'assistant');
+        botEl.textContent = data.reply;
+        chatRoot.appendChild(botEl);
+      } catch (err) {
+        const botEl = document.createElement('div');
+        botEl.className = 'chat-message bot-message';
+        botEl.setAttribute('data-sender', 'assistant');
+        botEl.textContent = '⚠️ Something went wrong. Please try again.';
+        chatRoot.appendChild(botEl);
+      }
+    });
+  </script>
+</body>
+</html>

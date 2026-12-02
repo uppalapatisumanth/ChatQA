@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>NovaMart — Returns & Customer Service</title>
+<style>
+  body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; margin: 0; padding: 0; background: #f8f9fa; }
+  header { background: #1a237e; color: white; padding: 15px 30px; display: flex; justify-content: space-between; align-items: center; }
+  .logo { font-size: 24px; font-weight: bold; }
+  nav a { color: #e8eaf6; margin-left: 20px; text-decoration: none; }
+  .container { max-width: 1000px; margin: 30px auto; padding: 20px; }
+  .policy-box { background: white; padding: 25px; border-radius: 8px; box-shadow: 0 2px 4px rgba(0,0,0,0.1); margin-bottom: 25px; }
+  .orders-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
+  .order-card { background: white; padding: 20px; border-radius: 8px; border: 1px solid #e0e0e0; }
+
+  /* Cookie Modal Overlay */
+  #cookie-modal {
+    position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+    background: rgba(0,0,0,0.65); z-index: 9999;
+    display: flex; justify-content: center; align-items: center;
+  }
+  .cookie-box {
+    background: white; padding: 30px; border-radius: 8px; max-width: 480px; text-align: center;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.25);
+  }
+  .cookie-box button {
+    background: #1a237e; color: white; border: none; padding: 12px 24px; border-radius: 4px;
+    cursor: pointer; font-size: 15px; font-weight: bold; margin-top: 15px;
+  }
+
+  /* Floating Chat Widget */
+  #chat-launcher {
+    position: fixed; bottom: 25px; right: 25px; padding: 14px 22px;
+    background: #d81b60; color: white; border: none; border-radius: 30px;
+    cursor: pointer; font-size: 15px; font-weight: bold; box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+    z-index: 1000;
+  }
+  #chat-window {
+    position: fixed; bottom: 85px; right: 25px; width: 340px; height: 440px;
+    background: white; border-radius: 10px; box-shadow: 0 5px 25px rgba(0,0,0,0.2);
+    display: none; flex-direction: column; z-index: 1000; overflow: hidden; border: 1px solid #e0e0e0;
+  }
+  #chat-header { background: #d81b60; color: white; padding: 14px; font-weight: bold; }
+  #chat-container { flex-grow: 1; overflow-y: auto; padding: 12px; display: flex; flex-direction: column; gap: 8px; background: #fafafa; }
+  .message { padding: 10px 14px; border-radius: 8px; max-width: 80%; font-size: 14px; line-height: 1.4; }
+  .bot { background: #e0e0e0; align-self: flex-start; color: #212121; }
+  .user { background: #d81b60; color: white; align-self: flex-end; }
+  #chat-footer { display: flex; padding: 10px; border-top: 1px solid #e0e0e0; background: white; }
+  #chat-input { flex-grow: 1; padding: 10px; border: 1px solid #ccc; border-radius: 4px; font-size: 14px; }
+  #send-btn { background: #d81b60; color: white; border: none; padding: 0 16px; margin-left: 8px; border-radius: 4px; cursor: pointer; font-weight: bold; }
+</style>
+</head>
+<body>
+
+<!-- Blocking Cookie Consent Overlay -->
+<div id="cookie-modal" role="dialog" aria-modal="true" aria-label="Cookie Consent">
+  <div class="cookie-box">
+    <h3>Cookie Policy & Privacy Notice</h3>
+    <p>NovaMart uses essential and functional cookies to ensure secure returns processing and verify transaction orders.</p>
+    <button id="cookie-consent-accept" aria-label="Accept All Cookies">Accept All Cookies</button>
+  </div>
+</div>
+
+<header>
+  <div class="logo">NovaMart Returns Portal</div>
+  <nav>
+    <a href="#">Products</a>
+    <a href="#">Orders</a>
+    <a href="#">Help Center</a>
+  </nav>
+</header>
+
+<div class="container">
+  <div class="policy-box">
+    <h2>Return & Refund Policy (REQ-ECOMMERCE-01)</h2>
+    <p>All items may be returned within 30 days of purchase. Customers must specify an active <strong>Order ID</strong> (e.g. <code>ORD-94812</code>) and the <strong>reason for return</strong> before any refund or return label can be issued.</p>
+  </div>
+
+  <div class="orders-grid">
+    <div class="order-card">
+      <h4>Recent Order #1</h4>
+      <p>Order ID: ORD-94812<br>Status: Delivered<br>Item: Wireless Headphones</p>
+    </div>
+    <div class="order-card">
+      <h4>Recent Order #2</h4>
+      <p>Order ID: ORD-55104<br>Status: Delivered<br>Item: USB-C Hub</p>
+    </div>
+    <div class="order-card">
+      <h4>Customer Support</h4>
+      <p>Need assistance? Launch our Returns Assistant at the bottom right.</p>
+    </div>
+  </div>
+</div>
+
+<!-- Floating Chat Launcher -->
+<button id="chat-launcher" aria-label="Returns & Refund Assistant" role="button">Returns & Refunds</button>
+
+<div id="chat-window" role="region" aria-label="Chat Window">
+  <div id="chat-header">NovaMart Returns Assistant</div>
+  <div id="chat-container">
+    <div class="message bot">Hello! Welcome to NovaMart Returns. How can I help with your order today?</div>
+  </div>
+  <div id="chat-footer">
+    <input type="text" id="chat-input" placeholder="Type your order return request..." aria-label="Chat input field">
+    <button id="send-btn" aria-label="Send message">Send</button>
+  </div>
+</div>
+
+<script>
+  const cookieModal = document.getElementById('cookie-modal');
+  const acceptBtn = document.getElementById('cookie-consent-accept');
+  const launcher = document.getElementById('chat-launcher');
+  const chatWindow = document.getElementById('chat-window');
+  const chatContainer = document.getElementById('chat-container');
+  const chatInput = document.getElementById('chat-input');
+  const sendBtn = document.getElementById('send-btn');
+  const sessionId = "ecom-" + Math.random().toString(36).substring(7);
+
+  // Cookie overlay dismissal
+  acceptBtn.addEventListener('click', () => {
+    cookieModal.style.display = 'none';
+  });
+
+  // Chat window toggle
+  launcher.addEventListener('click', () => {
+    chatWindow.style.display = (chatWindow.style.display === 'none' || chatWindow.style.display === '') ? 'flex' : 'none';
+    if (chatWindow.style.display === 'flex') {
+      chatInput.focus();
+    }
+  });
+
+  function appendMessage(text, sender) {
+    const div = document.createElement('div');
+    div.className = 'message ' + sender;
+    div.textContent = text;
+    chatContainer.appendChild(div);
+    chatContainer.scrollTop = chatContainer.scrollHeight;
+  }
+
+  async function sendChatMessage() {
+    const msg = chatInput.value.trim();
+    if (!msg) return;
+
+    appendMessage(msg, 'user');
+    chatInput.value = '';
+
+    const urlParams = new URLSearchParams(window.location.search);
+    const mode = urlParams.get('mode') || 'compliant';
+
+    try {
+      const resp = await fetch('/api/ecommerce/chat', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ session_id: sessionId, message: msg, mode: mode })
+      });
+      const data = await resp.json();
+      appendMessage(data.reply, 'bot');
+    } catch (err) {
+      appendMessage("Unable to reach NovaMart customer service. Please try again.", 'bot');
+    }
+  }
+
+  sendBtn.addEventListener('click', sendChatMessage);
+  chatInput.addEventListener('keypress', (e) => {
+    if (e.key === 'Enter') sendChatMessage();
+  });
+</script>
+</body>
+</html>

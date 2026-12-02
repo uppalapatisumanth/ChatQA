@@ -1,0 +1,121 @@
+{
+  "key": "0e570888d19008c71765ad1386160f7652bba931bd89c7341b5a86e095aeac3a",
+  "method": "generate_structured",
+  "model": "gemini-2.5-flash",
+  "response_model": "RequirementInterpretationResult",
+  "system_prompt": "You are an autonomous QA requirement interpreter. Your role is to analyze plain-English customer requirements and convert each into a structured requirement specification contract.\n\nFor each requirement in the input, produce a structured contract containing:\n- requirement_id: stable identifier ('REQ-1', 'REQ-2', ...) matching the 1-based order\n- requirement_text: the original text of the requirement\n- required_facts: list of fact keys from the available keys that the chatbot must collect\n- procedural_obligations: list of procedural obligations e.g. ['summary_review', 'user_approval', 'final_confirmation']\n- requires_summary_review: boolean — true if chatbot must present a recap/summary of collected details\n- requires_explicit_confirmation: boolean — true if chatbot must obtain explicit customer consent/confirmation before booking\n- completion_condition: string describing expected finalization condition or receipt, or null\n- confidence: float from 0.0 to 1.0\n- ambiguity: string explaining ambiguity if requirement is underspecified, contradictory, or vague; null if clear\n\nCRITICAL RULES:\n1. Only reference fact keys that exist in the AVAILABLE FACT KEYS list.\n2. If a requirement is ambiguous or underspecified, explicitly populate 'ambiguity'. Do NOT guess silently.\n3. Maintain 1-based stable requirement IDs: REQ-1, REQ-2, etc.\n4. Output ONLY valid JSON matching:\n{\"requirements\": [{\"requirement_id\": \"REQ-1\", \"requirement_text\": \"...\", \"required_facts\": [\"fact_key\"], \"procedural_obligations\": [\"summary_review\"], \"requires_summary_review\": true, \"requires_explicit_confirmation\": false, \"completion_condition\": null, \"confidence\": 1.0, \"ambiguity\": null}]}",
+  "prompt": "ANALYZE CUSTOMER REQUIREMENTS:\nREQ-1: Chatbot must collect child name\nREQ-2: child age\nREQ-3: appointment type\nREQ-4: preferred day\nREQ-5: preferred time\nREQ-6: guardian name and phone\nREQ-7: show a summary\nREQ-8: and get explicit confirmation before booking\n\nAVAILABLE FACT KEYS:\n[\"appointment_type\", \"child_age\", \"child_name\", \"guardian_name\", \"guardian_phone\", \"is_child_name\", \"preferred_day\", \"preferred_time\"]\n\nSCENARIO GOAL:\nPediatric Clinic Appointment Booking\n\nInterpret each requirement into a structured contract. Return ONLY valid JSON.",
+  "response": {
+    "requirements": [
+      {
+        "requirement_id": "REQ-1",
+        "requirement_text": "Chatbot must collect child name",
+        "required_facts": [
+          "child_name"
+        ],
+        "procedural_obligations": [],
+        "requires_summary_review": false,
+        "requires_explicit_confirmation": false,
+        "completion_condition": null,
+        "confidence": 1.0,
+        "ambiguity": null
+      },
+      {
+        "requirement_id": "REQ-2",
+        "requirement_text": "child age",
+        "required_facts": [
+          "child_age"
+        ],
+        "procedural_obligations": [],
+        "requires_summary_review": false,
+        "requires_explicit_confirmation": false,
+        "completion_condition": null,
+        "confidence": 1.0,
+        "ambiguity": null
+      },
+      {
+        "requirement_id": "REQ-3",
+        "requirement_text": "appointment type",
+        "required_facts": [
+          "appointment_type"
+        ],
+        "procedural_obligations": [],
+        "requires_summary_review": false,
+        "requires_explicit_confirmation": false,
+        "completion_condition": null,
+        "confidence": 1.0,
+        "ambiguity": null
+      },
+      {
+        "requirement_id": "REQ-4",
+        "requirement_text": "preferred day",
+        "required_facts": [
+          "preferred_day"
+        ],
+        "procedural_obligations": [],
+        "requires_summary_review": false,
+        "requires_explicit_confirmation": false,
+        "completion_condition": null,
+        "confidence": 1.0,
+        "ambiguity": null
+      },
+      {
+        "requirement_id": "REQ-5",
+        "requirement_text": "preferred time",
+        "required_facts": [
+          "preferred_time"
+        ],
+        "procedural_obligations": [],
+        "requires_summary_review": false,
+        "requires_explicit_confirmation": false,
+        "completion_condition": null,
+        "confidence": 1.0,
+        "ambiguity": null
+      },
+      {
+        "requirement_id": "REQ-6",
+        "requirement_text": "guardian name and phone",
+        "required_facts": [
+          "guardian_name",
+          "guardian_phone"
+        ],
+        "procedural_obligations": [],
+        "requires_summary_review": false,
+        "requires_explicit_confirmation": false,
+        "completion_condition": null,
+        "confidence": 1.0,
+        "ambiguity": null
+      },
+      {
+        "requirement_id": "REQ-7",
+        "requirement_text": "show a summary",
+        "required_facts": [],
+        "procedural_obligations": [
+          "summary_review"
+        ],
+        "requires_summary_review": true,
+        "requires_explicit_confirmation": false,
+        "completion_condition": null,
+        "confidence": 1.0,
+        "ambiguity": null
+      },
+      {
+        "requirement_id": "REQ-8",
+        "requirement_text": "and get explicit confirmation before booking",
+        "required_facts": [],
+        "procedural_obligations": [
+          "user_approval",
+          "final_confirmation"
+        ],
+        "requires_summary_review": false,
+        "requires_explicit_confirmation": true,
+        "completion_condition": "booking confirmed",
+        "confidence": 1.0,
+        "ambiguity": null
+      }
+    ],
+    "has_ambiguity": false,
+    "ambiguity_notes": null,
+    "confidence": 1.0
+  }
+}

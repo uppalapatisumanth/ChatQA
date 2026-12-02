@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Apex Health Portal - Sign In</title>
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+    <div class="auth-card">
+        <div class="clinic-header">
+            <h1>Apex Health Portal</h1>
+            <p>Sign in to your patient account</p>
+        </div>
+
+        <form id="login-form" onsubmit="event.preventDefault(); window.location.href='/dashboard' + window.location.search;">
+            <div class="form-group">
+                <label for="user-email">Email address</label>
+                <input type="email" id="user-email" name="email" placeholder="name@example.com" required autocomplete="email">
+            </div>
+
+            <div class="form-group">
+                <label for="user-pass">Password</label>
+                <input type="password" id="user-pass" name="password" placeholder="Enter your password" required autocomplete="current-password">
+            </div>
+
+            <div class="form-actions">
+                <button type="submit" id="btn-submit-login" class="btn-primary">Sign In</button>
+            </div>
+        </form>
+    </div>
+</body>
+</html>

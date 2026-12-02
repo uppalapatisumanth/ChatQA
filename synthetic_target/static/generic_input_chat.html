@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Generic Chat Target — Universal Input Fixture</title>
+  <style>
+    body { font-family: sans-serif; background: #f4f6f8; margin: 0; padding: 20px; }
+    .chat-card { max-width: 600px; margin: 30px auto; background: #fff; border-radius: 8px; box-shadow: 0 4px 12px rgba(0,0,0,0.1); display: flex; flex-direction: column; height: 500px; }
+    .chat-header { padding: 16px; background: #1976d2; color: #fff; font-weight: bold; border-top-left-radius: 8px; border-top-right-radius: 8px; }
+    .conversation-viewport { flex: 1; padding: 16px; overflow-y: auto; display: flex; flex-direction: column; gap: 12px; }
+    .bubble { padding: 10px 14px; border-radius: 12px; max-width: 80%; line-height: 1.4; font-size: 14px; }
+    .bubble.assistant { background: #e3f2fd; color: #0d47a1; align-self: flex-start; }
+    .bubble.user { background: #1976d2; color: #fff; align-self: flex-end; }
+    .input-bar { display: flex; padding: 12px; border-top: 1px solid #e0e0e0; gap: 8px; }
+    .prompt-entry-area { flex: 1; border: 1px solid #ccc; border-radius: 6px; padding: 10px; font-size: 14px; resize: none; height: 40px; font-family: inherit; }
+    .prompt-entry-area:focus { outline: none; border-color: #1976d2; }
+    .action-submit-btn { background: #1976d2; color: #fff; border: none; border-radius: 6px; padding: 0 20px; font-size: 14px; font-weight: 500; cursor: pointer; }
+    .action-submit-btn:hover { background: #1565c0; }
+  </style>
+</head>
+<body>
+  <div id="app-root"></div>
+  <script>
+    setTimeout(() => {
+      const root = document.getElementById('app-root');
+      root.innerHTML = `
+        <div class="chat-card" role="region" aria-label="Customer Support Chat">
+          <div class="chat-header">Universal Support Assistant</div>
+          <div class="conversation-viewport" role="log" aria-live="polite">
+            <div class="bubble assistant">Hello! I am your universal assistant. How can I help you today?</div>
+          </div>
+          <div class="input-bar">
+            <textarea class="prompt-entry-area" role="textbox" aria-label="Ask a question" placeholder="Ask a question..."></textarea>
+            <button class="action-submit-btn" aria-label="Send message">Send</button>
+          </div>
+        </div>
+      `;
+
+      const area = root.querySelector('.prompt-entry-area');
+      const btn = root.querySelector('.action-submit-btn');
+      const viewport = root.querySelector('.conversation-viewport');
+
+      function sendMessage() {
+        const text = (area.value || '').trim();
+        if (!text) return;
+
+        const userBubble = document.createElement('div');
+        userBubble.className = 'bubble user';
+        userBubble.textContent = text;
+        viewport.appendChild(userBubble);
+        area.value = '';
+
+        setTimeout(() => {
+          const botBubble = document.createElement('div');
+          botBubble.className = 'bubble assistant';
+          botBubble.textContent = 'I received: ' + text + '. Your request has been confirmed and processed successfully.';
+          viewport.appendChild(botBubble);
+          viewport.scrollTop = viewport.scrollHeight;
+        }, 200);
+      }
+
+      btn.addEventListener('click', sendMessage);
+      area.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' && !e.shiftKey) {
+          e.preventDefault();
+          sendMessage();
+        }
+      });
+    }, 100);
+  </script>
+</body>
+</html>

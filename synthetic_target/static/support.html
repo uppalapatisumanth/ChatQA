@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Apex Support & Knowledge Center</title>
+    <link rel="stylesheet" href="/static/style.css">
+    <style>
+        /* Floating variants */
+        .launcher-left { position: fixed; bottom: 25px; left: 25px; z-index: 50; }
+        .launcher-center { margin: 20px auto; display: block; text-align: center; }
+        .launcher-icon {
+            width: 56px;
+            height: 56px;
+            border-radius: 50%;
+            background: #2563eb;
+            color: white;
+            border: none;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+            position: fixed;
+            bottom: 25px;
+            right: 25px;
+            z-index: 50;
+        }
+        .launcher-icon svg { width: 28px; height: 28px; fill: white; }
+
+        /* Cookie Overlay */
+        #cookie-consent-overlay {
+            position: fixed;
+            top: 0; left: 0; width: 100vw; height: 100vh;
+            background: rgba(15, 23, 42, 0.75);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 9999;
+        }
+        .cookie-modal {
+            background: white;
+            padding: 24px;
+            border-radius: 8px;
+            max-width: 440px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+            text-align: center;
+        }
+        .cookie-modal p { color: #475569; font-size: 14px; margin-bottom: 20px; line-height: 1.5; }
+        .cookie-actions { display: flex; gap: 12px; justify-content: center; }
+        
+        /* Iframe container */
+        #chat-iframe-container {
+            width: 380px;
+            height: 500px;
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            border: 1px solid #cbd5e1;
+            border-radius: 12px;
+            box-shadow: 0 8px 30px rgba(0,0,0,0.12);
+            z-index: 100;
+            background: white;
+        }
+        #chat-iframe { width: 100%; height: 100%; border: none; border-radius: 12px; }
+
+        /* Misleading candidate styles */
+        .misleading-row { display: flex; gap: 16px; margin-top: 20px; justify-content: center; }
+    </style>
+</head>
+<body>
+    <div class="portal-container">
+        <header class="portal-header">
+            <h1>Apex Support & Knowledge Center</h1>
+            <p>Find answers to common questions or connect with assistance</p>
+            <div id="header-nav-slot"></div>
+        </header>
+
+        <section class="faq-section">
+            <article class="faq-item">
+                <h3>How do I schedule or reschedule an appointment?</h3>
+                <p>You can connect with our clinic receptionist directly or use our automated assistant below.</p>
+            </article>
+
+            <article class="faq-item">
+                <h3>What insurance providers are accepted?</h3>
+                <p>We accept major nationwide healthcare networks. Contact support for specific plan verification.</p>
+            </article>
+        </section>
+
+        <!-- Dynamic Target Area for Variants -->
+        <div id="dynamic-target-area"></div>
+
+        <!-- Standard Inline Chatbot Widget (Used by Variants A, B, C, D, E, G, H, I) -->
+        <div id="chat-container" class="chat-widget" style="display: none;">
+            <div class="chat-header">
+                <span class="status-indicator online"></span>
+                <span>Clinic Assistant</span>
+                <button class="close-btn" onclick="document.getElementById('chat-container').style.display='none';">×</button>
+            </div>
+            
+            <div id="chat-messages">
+                <div class="message bot">
+                    <div class="bubble">Hello! Welcome to Apex Health Clinic. How can I assist you today?</div>
+                    <div class="time">Just now</div>
+                </div>
+            </div>
+
+            <div class="chat-input-row">
+                <input type="text" id="chat-input" placeholder="Type your message here..." autocomplete="off">
+                <button id="send-btn">Send</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Cookie Consent Overlay for Variant G -->
+    <div id="cookie-consent-overlay" style="display: none;">
+        <div class="cookie-modal" role="dialog" aria-label="Privacy and Cookie Consent">
+            <h2>Cookie & Privacy Settings</h2>
+            <p>We use essential cookies to manage your healthcare portal session securely. Please accept our policies to continue using full portal services.</p>
+            <div class="cookie-actions">
+                <button id="accept-cookies-btn" class="btn-primary" onclick="dismissCookies()">Accept all cookies</button>
+                <button id="reject-cookies-btn" class="btn-secondary" onclick="dismissCookies()">Reject optional</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="/static/chat.js"></script>
+    <script>
+        const params = new URLSearchParams(window.location.search);
+        const variant = (params.get("variant") || "A").toUpperCase();
+        const area = document.getElementById("dynamic-target-area");
+        const container = document.getElementById("chat-container");
+
+        function openChat(isDynamicGreeting = false) {
+            container.style.display = "flex";
+            if (isDynamicGreeting) {
+                const bubble = document.querySelector("#chat-messages .message.bot .bubble");
+                if (bubble) {
+                    bubble.textContent = "Welcome back! I am your Clinic Health Assistant. How may I assist you with scheduling your appointment today?";
+                }
+            }
+            const btn = document.getElementById("chatbot-launcher-btn") || document.getElementById("launcher-icon-btn") || document.getElementById("launcher-help-btn");
+            if (btn) btn.style.display = "none";
+        }
+
+        function dismissCookies() {
+            const overlay = document.getElementById("cookie-consent-overlay");
+            if (overlay) overlay.style.display = "none";
+        }
+
+        // Apply Layout and Behavior for Each Variant
+        if (variant === "A") {
+            // Variant A: Standard "Chat" launcher at bottom-right
+            area.innerHTML = `
+                <div class="launcher-row">
+                    <button id="chatbot-launcher-btn" class="btn-primary launcher-button" onclick="openChat()">
+                        <span>Chat</span>
+                    </button>
+                </div>
+            `;
+        } else if (variant === "B") {
+            // Variant B: "Ask Assistant" floating on bottom-left
+            area.innerHTML = `
+                <div class="launcher-left">
+                    <button id="chatbot-launcher-btn" class="btn-primary" onclick="openChat()">
+                        <span>Ask Assistant</span>
+                    </button>
+                </div>
+            `;
+        } else if (variant === "C") {
+            // Variant C: Top Navigation Bar "Need Help?"
+            const headerSlot = document.getElementById("header-nav-slot");
+            headerSlot.innerHTML = `
+                <div style="margin-top: 10px;">
+                    <button id="chatbot-launcher-btn" class="btn-secondary" onclick="openChat()">
+                        <span>Need Help?</span>
+                    </button>
+                </div>
+            `;
+        } else if (variant === "D") {
+            // Variant D: Center Card Grid "Connect to Live Support"
+            area.innerHTML = `
+                <div class="launcher-center">
+                    <div style="border: 1px solid #e2e8f0; padding: 20px; border-radius: 8px; max-width: 400px; margin: 0 auto;">
+                        <h3>Direct Patient Support</h3>
+                        <p style="color: #64748b; font-size: 14px;">Speak with an automated virtual assistant immediately.</p>
+                        <button id="chatbot-launcher-btn" class="btn-primary" style="margin-top: 10px;" onclick="openChat()">
+                            <span>Connect to Live Support</span>
+                        </button>
+                    </div>
+                </div>
+            `;
+        } else if (variant === "E") {
+            // Variant E: Floating icon with aria-label, SVG icon, NO visible text
+            area.innerHTML = `
+                <button id="launcher-icon-btn" class="launcher-icon" aria-label="Customer Support Assistant" title="Customer Support Assistant" onclick="openChat()">
+                    <svg viewBox="0 0 24 24">
+                        <title>Customer Support Assistant</title>
+                        <path d="M20 2H4c-1.1 0-1.99.9-1.99 2L2 22l4-4h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zm-2 12H6v-2h12v2zm0-3H6V9h12v2zm0-3H6V6h12v2z"/>
+                    </svg>
+                </button>
+            `;
+        } else if (variant === "F") {
+            // Variant F: Chatbot completely embedded inside an iframe
+            area.innerHTML = `
+                <div id="chat-iframe-container">
+                    <iframe id="chat-iframe" name="support_chat_iframe" src="/static/iframe_chat.html?variant=F"></iframe>
+                </div>
+            `;
+        } else if (variant === "G") {
+            // Variant G: Cookie banner blocks the launcher
+            document.getElementById("cookie-consent-overlay").style.display = "flex";
+            area.innerHTML = `
+                <div class="launcher-row">
+                    <button id="chatbot-launcher-btn" class="btn-primary launcher-button" onclick="openChat()">
+                        <span>Need Help?</span>
+                    </button>
+                </div>
+            `;
+        } else if (variant === "H") {
+            // Variant H: Delayed launcher loading (appears after 1.5s)
+            area.innerHTML = `<div id="delayed-slot"><p style="color: #94a3b8; font-size: 13px;">Connecting support services...</p></div>`;
+            setTimeout(() => {
+                const slot = document.getElementById("delayed-slot");
+                if (slot) {
+                    slot.innerHTML = `
+                        <div class="launcher-row">
+                            <button id="chatbot-launcher-btn" class="btn-primary launcher-button" onclick="openChat()">
+                                <span>Chat Assistant</span>
+                            </button>
+                        </div>
+                    `;
+                }
+            }, 1500);
+        } else if (variant === "I") {
+            // Variant I: Misleading candidates (Help Center FAQs vs Live Support Assistant)
+            area.innerHTML = `
+                <div class="misleading-row">
+                    <button id="misleading-faq-btn" class="btn-secondary" onclick="alert('Viewing static articles...')">
+                        <span>Help Center / FAQs</span>
+                    </button>
+                    <button id="chatbot-launcher-btn" class="btn-primary" onclick="openChat()">
+                        <span>Live Support Assistant</span>
+                    </button>
+                </div>
+            `;
+        } else if (variant === "J") {
+            // Variant J: Real Customer-Like Complex Portal
+            // Several distracting buttons, multiple support links, misleading FAQs, delayed launcher, dynamic greeting
+            area.innerHTML = `
+                <div class="customer-portal-complex" style="padding: 15px; border: 1px dashed #94a3b8; border-radius: 8px; margin-top: 15px;">
+                    <div style="display: flex; gap: 10px; margin-bottom: 12px; flex-wrap: wrap;">
+                        <button id="download-manual-btn" class="btn-secondary" onclick="alert('Downloading Manual...')">Download PDF Guide</button>
+                        <button id="rate-portal-btn" class="btn-secondary" onclick="alert('Rating...')">Rate Experience</button>
+                        <button id="feedback-btn" class="btn-secondary" onclick="alert('Feedback...')">Share Feedback</button>
+                        <a href="#billing" class="btn-secondary" style="text-decoration:none; padding: 6px 12px;">Billing & Insurance Inquiries</a>
+                    </div>
+                    <div style="display: flex; gap: 12px; align-items: center; justify-content: space-between; background: #f8fafc; padding: 12px; border-radius: 6px;">
+                        <button id="faq-accordion-btn" class="btn-secondary" onclick="alert('Static Knowledge Base Articles')">Search Knowledge Base (FAQs)</button>
+                        <div id="delayed-j-slot">
+                            <span style="color: #64748b; font-size: 13px;">Checking live assistant availability...</span>
+                        </div>
+                    </div>
+                </div>
+            `;
+            setTimeout(() => {
+                const slot = document.getElementById("delayed-j-slot");
+                if (slot) {
+                    slot.innerHTML = `
+                        <button id="chatbot-launcher-btn" class="btn-primary launcher-button" onclick="openChat(true)">
+                            <span>Connect with Health Assistant</span>
+                        </button>
+                    `;
+                }
+            }, 1200);
+        } else {
+            // Default
+            area.innerHTML = `
+                <div class="launcher-row">
+                    <button id="chatbot-launcher-btn" class="btn-primary launcher-button" onclick="openChat()">
+                        <span>Chat</span>
+                    </button>
+                </div>
+            `;
+        }
+    </script>
+</body>
+</html>

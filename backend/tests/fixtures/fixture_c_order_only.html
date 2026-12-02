@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Fixture C: Order Only (No Avatars, No Distinguishing Classes)</title>
+    <style>
+        body { font-family: sans-serif; margin: 0; padding: 16px; }
+        #chat-container {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            max-width: 600px;
+            margin-bottom: 16px;
+        }
+        /* All messages use the exact same class and styling — purely order based! */
+        .chat-msg {
+            padding: 8px 12px;
+            border-radius: 4px;
+            border: 1px solid #ddd;
+            background: #ffffff;
+            color: #333333;
+            line-height: 1.4;
+        }
+        #input-row {
+            display: flex;
+            gap: 8px;
+            max-width: 600px;
+        }
+        #chat-input {
+            flex: 1;
+            padding: 8px 12px;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+        }
+        #send-btn {
+            padding: 8px 16px;
+            background: #555555;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+        }
+    </style>
+</head>
+<body>
+    <div id="chat-container">
+        <!-- Initial system/bot greeting with generic class and no avatars -->
+        <div class="chat-msg">System ready. Enter your message.</div>
+    </div>
+
+    <div id="input-row">
+        <input id="chat-input" type="text" placeholder="Type here..." />
+        <button id="send-btn" type="button">Send</button>
+    </div>
+
+    <script>
+        let counter = 0;
+        function sendMessage() {
+            const input = document.getElementById('chat-input');
+            const text = input.value.trim();
+            if (!text) return;
+            input.value = '';
+
+            const container = document.getElementById('chat-container');
+
+            // User message appended with identical class .chat-msg
+            const userMsg = document.createElement('div');
+            userMsg.className = 'chat-msg';
+            userMsg.textContent = text;
+            container.appendChild(userMsg);
+
+            // Delayed bot reply appended with identical class .chat-msg
+            const delay = parseInt(document.body.getAttribute('data-reply-delay-ms') || '400');
+            setTimeout(() => {
+                counter++;
+                const botMsg = document.createElement('div');
+                botMsg.className = 'chat-msg';
+                const customReply = document.body.getAttribute('data-bot-reply');
+                botMsg.textContent = customReply || ('Order reply ' + counter + ' for: ' + text);
+                container.appendChild(botMsg);
+            }, delay);
+        }
+
+        document.getElementById('send-btn').addEventListener('click', sendMessage);
+        document.getElementById('chat-input').addEventListener('keydown', function(e) {
+            if (e.key === 'Enter') sendMessage();
+        });
+    </script>
+</body>
+</html>

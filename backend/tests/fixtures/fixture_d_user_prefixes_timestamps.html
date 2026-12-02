@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Fixture D: User Prefixes and Timestamps</title>
+    <style>
+        body { font-family: sans-serif; margin: 0; padding: 16px; }
+        #chat-container { display: flex; flex-direction: column; gap: 12px; max-width: 600px; margin-bottom: 16px; }
+        .bot-row { display: flex; align-items: flex-start; gap: 8px; }
+        .bot-avatar { width: 32px; height: 32px; border-radius: 50%; background: #4a90d9; color: #fff; display: flex; align-items: center; justify-content: center; font-weight: bold; }
+        .message-bubble { padding: 10px 14px; border-radius: 12px; background: #f1f3f4; color: #202124; max-width: 80%; line-height: 1.4; }
+        .user-row { display: flex; justify-content: flex-end; }
+        .user-row .message-bubble { background: #e3f2fd; color: #0d47a1; }
+        .prefix { font-weight: bold; margin-right: 4px; color: #1565c0; }
+        .timestamp { font-size: 10px; color: #757575; margin-left: 8px; }
+        #input-row { display: flex; gap: 8px; max-width: 600px; }
+        #chat-input { flex: 1; padding: 8px 12px; border: 1px solid #ccc; border-radius: 6px; }
+        #send-btn { padding: 8px 16px; background: #1a73e8; color: white; border: none; border-radius: 6px; cursor: pointer; }
+    </style>
+</head>
+<body>
+    <div id="chat-container">
+        <div class="bot-row" id="msg-bot-0">
+            <div class="bot-avatar">A</div>
+            <div class="message-bubble">Hello! What is your full name?</div>
+        </div>
+    </div>
+    <div id="input-row">
+        <input id="chat-input" type="text" placeholder="Type a message..." />
+        <button id="send-btn" type="button">Send</button>
+    </div>
+    <script>
+        let counter = 0;
+        function sendMessage() {
+            const input = document.getElementById('chat-input');
+            const text = input.value.trim();
+            if (!text) return;
+            input.value = '';
+
+            const container = document.getElementById('chat-container');
+            const userRow = document.createElement('div');
+            userRow.className = 'user-row';
+            const userBubble = document.createElement('div');
+            userBubble.className = 'message-bubble';
+            // Render with "You:" prefix, sent text, timestamp, and trailing whitespace
+            userBubble.innerHTML = '<span class="prefix">You: </span>' + text + ' <span class="timestamp">10:45 AM</span>   ';
+            userRow.appendChild(userBubble);
+            container.appendChild(userRow);
+
+            const delay = parseInt(document.body.getAttribute('data-reply-delay-ms') || '300');
+            setTimeout(() => {
+                counter++;
+                const botRow = document.createElement('div');
+                botRow.className = 'bot-row';
+                const avatar = document.createElement('div');
+                avatar.className = 'bot-avatar';
+                avatar.textContent = 'A';
+                const bubble = document.createElement('div');
+                bubble.className = 'message-bubble';
+                bubble.textContent = 'Bot acknowledgment #' + counter + ': Got your input.';
+                botRow.appendChild(avatar);
+                botRow.appendChild(bubble);
+                container.appendChild(botRow);
+            }, delay);
+        }
+        document.getElementById('send-btn').addEventListener('click', sendMessage);
+        document.getElementById('chat-input').addEventListener('keydown', function(e) {
+            if (e.key === 'Enter') sendMessage();
+        });
+    </script>
+</body>
+</html>

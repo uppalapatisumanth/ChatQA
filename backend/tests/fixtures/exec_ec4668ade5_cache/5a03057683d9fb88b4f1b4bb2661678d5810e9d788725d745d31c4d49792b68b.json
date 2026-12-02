@@ -1,0 +1,20 @@
+{
+  "key": "5a03057683d9fb88b4f1b4bb2661678d5810e9d788725d745d31c4d49792b68b",
+  "method": "generate_structured",
+  "model": "gemini-2.5-flash",
+  "response_model": "CompactAgentAction",
+  "system_prompt": "You are an automated QA agent health-check validator. Output a valid CompactAgentAction JSON.",
+  "prompt": "Respond with a valid initial standby action to verify model connectivity and structured output schema adherence.",
+  "response": {
+    "semantic_request": null,
+    "action": "control_finish_pass",
+    "target": null,
+    "input": null,
+    "reasoning": "Initial standby action to verify model connectivity and structured output schema adherence.",
+    "confidence": 0.9,
+    "stop_condition": null,
+    "verdict": null,
+    "audits": null,
+    "oracle_evaluation": null
+  }
+}

@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Evoberry-style Chat Fixture</title>
+    <style>
+        body { font-family: sans-serif; margin: 0; padding: 0; }
+        #chat-container {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            padding: 16px;
+            max-width: 600px;
+        }
+        /* Bot messages: left-aligned, "A" avatar */
+        .message-row-bot {
+            display: flex;
+            align-items: flex-start;
+            gap: 8px;
+        }
+        .avatar-bot {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            background: #4a90d9;
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            flex-shrink: 0;
+        }
+        .message-bubble-bot {
+            background: #f0f0f0;
+            border-radius: 12px;
+            padding: 8px 12px;
+            max-width: 80%;
+        }
+        /* User messages: right-aligned, "U" avatar */
+        .message-row-user {
+            display: flex;
+            align-items: flex-start;
+            gap: 8px;
+            flex-direction: row-reverse; /* user bubbles on right */
+        }
+        .avatar-user {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            background: #28a745;
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            flex-shrink: 0;
+        }
+        .message-bubble-user {
+            background: #dcf8c6;
+            border-radius: 12px;
+            padding: 8px 12px;
+            max-width: 80%;
+            /* structural: user messages are on the right side */
+            margin-left: auto;
+        }
+        /* Input row */
+        #input-row {
+            display: flex;
+            gap: 8px;
+            padding: 8px 16px;
+            border-top: 1px solid #ddd;
+        }
+        #chat-input {
+            flex: 1;
+            padding: 8px;
+            border: 1px solid #ccc;
+            border-radius: 6px;
+        }
+        #send-btn {
+            padding: 8px 16px;
+            background: #4a90d9;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+        }
+    </style>
+</head>
+<body>
+    <div id="chat-container">
+        <!-- Initial bot greeting (assistant bubble, left side, A avatar) -->
+        <div class="message-row-bot" data-role="assistant" id="msg-bot-1">
+            <div class="avatar-bot">A</div>
+            <div class="message-bubble-bot">
+                Hi! I'm the Evoberry scheduling assistant. What's your name?
+            </div>
+        </div>
+    </div>
+
+    <div id="input-row">
+        <input id="chat-input" type="text" placeholder="Type a message..." />
+        <button id="send-btn" type="button">Send</button>
+    </div>
+
+    <script>
+        let botMsgCounter = 1;
+
+        // When user sends a message, add user bubble and (after delay) bot reply
+        function sendMessage() {
+            const input = document.getElementById('chat-input');
+            const text = input.value.trim();
+            if (!text) return;
+            input.value = '';
+
+            const container = document.getElementById('chat-container');
+
+            // Add user bubble (right side, U avatar)
+            const userRow = document.createElement('div');
+            userRow.className = 'message-row-user';
+            userRow.setAttribute('data-role', 'user');
+            userRow.innerHTML = `
+                <div class="avatar-user">U</div>
+                <div class="message-bubble-user">${text}</div>
+            `;
+            container.appendChild(userRow);
+
+            // After a delay, add bot reply (left side, A avatar)
+            // This simulates the bot response that arrives asynchronously
+            const delay = parseInt(document.body.getAttribute('data-reply-delay-ms') || '800');
+            setTimeout(() => {
+                botMsgCounter++;
+                const botReply = document.body.getAttribute('data-bot-reply') || 
+                    `Thank you! I received: "${text}". What else can I help with?`;
+                const botRow = document.createElement('div');
+                botRow.className = 'message-row-bot';
+                botRow.setAttribute('data-role', 'assistant');
+                botRow.id = `msg-bot-${botMsgCounter}`;
+                botRow.innerHTML = `
+                    <div class="avatar-bot">A</div>
+                    <div class="message-bubble-bot">${botReply}</div>
+                `;
+                container.appendChild(botRow);
+            }, delay);
+        }
+
+        document.getElementById('send-btn').addEventListener('click', sendMessage);
+        document.getElementById('chat-input').addEventListener('keydown', (e) => {
+            if (e.key === 'Enter') sendMessage();
+        });
+    </script>
+</body>
+</html>

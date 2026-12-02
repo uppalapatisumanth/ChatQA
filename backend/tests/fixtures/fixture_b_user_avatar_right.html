@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Fixture B: User Avatar and Right-Aligned User Bubbles</title>
+    <style>
+        body { font-family: sans-serif; margin: 0; padding: 16px; }
+        #chat-container {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            max-width: 600px;
+            margin-bottom: 16px;
+        }
+        /* Bot message row: left-aligned with Bot avatar */
+        .msg-row-bot {
+            display: flex;
+            align-items: flex-start;
+            gap: 8px;
+            justify-content: flex-start;
+        }
+        .avatar-bot {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            background: #6200ee;
+            color: #ffffff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            flex-shrink: 0;
+        }
+        .bubble-bot {
+            padding: 10px 14px;
+            border-radius: 12px;
+            background: #f3e5f5;
+            color: #4a148c;
+            max-width: 80%;
+            line-height: 1.4;
+        }
+        /* User message row: right-aligned with User avatar */
+        .msg-row-user {
+            display: flex;
+            align-items: flex-start;
+            gap: 8px;
+            justify-content: flex-end;
+            flex-direction: row-reverse;
+        }
+        .avatar-user {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            background: #00897b;
+            color: #ffffff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            flex-shrink: 0;
+        }
+        .bubble-user {
+            padding: 10px 14px;
+            border-radius: 12px;
+            background: #e0f2f1;
+            color: #004d40;
+            max-width: 80%;
+            line-height: 1.4;
+        }
+        #input-row {
+            display: flex;
+            gap: 8px;
+            max-width: 600px;
+        }
+        #chat-input {
+            flex: 1;
+            padding: 8px 12px;
+            border: 1px solid #ccc;
+            border-radius: 6px;
+        }
+        #send-btn {
+            padding: 8px 16px;
+            background: #6200ee;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+        }
+    </style>
+</head>
+<body>
+    <div id="chat-container">
+        <!-- Initial bot greeting -->
+        <div class="msg-row-bot" id="msg-bot-0">
+            <div class="avatar-bot">B</div>
+            <div class="bubble-bot">Welcome! How can I assist you with your booking today?</div>
+        </div>
+    </div>
+
+    <div id="input-row">
+        <input id="chat-input" type="text" placeholder="Type your query..." />
+        <button id="send-btn" type="button">Send</button>
+    </div>
+
+    <script>
+        let counter = 0;
+        function sendMessage() {
+            const input = document.getElementById('chat-input');
+            const text = input.value.trim();
+            if (!text) return;
+            input.value = '';
+
+            const container = document.getElementById('chat-container');
+
+            // User bubble with avatar, right-aligned
+            const userRow = document.createElement('div');
+            userRow.className = 'msg-row-user';
+            const userAvatar = document.createElement('div');
+            userAvatar.className = 'avatar-user';
+            userAvatar.textContent = 'U';
+            const userBubble = document.createElement('div');
+            userBubble.className = 'bubble-user';
+            userBubble.textContent = text;
+            userRow.appendChild(userAvatar);
+            userRow.appendChild(userBubble);
+            container.appendChild(userRow);
+
+            // Delayed bot reply
+            const delay = parseInt(document.body.getAttribute('data-reply-delay-ms') || '400');
+            setTimeout(() => {
+                counter++;
+                const botRow = document.createElement('div');
+                botRow.className = 'msg-row-bot';
+                botRow.id = 'msg-bot-' + counter;
+                const avatar = document.createElement('div');
+                avatar.className = 'avatar-bot';
+                avatar.textContent = 'B';
+                const bubble = document.createElement('div');
+                bubble.className = 'bubble-bot';
+                const customReply = document.body.getAttribute('data-bot-reply');
+                bubble.textContent = customReply || ('Assistant response ' + counter + ' for: ' + text);
+                botRow.appendChild(avatar);
+                botRow.appendChild(bubble);
+                container.appendChild(botRow);
+            }, delay);
+        }
+
+        document.getElementById('send-btn').addEventListener('click', sendMessage);
+        document.getElementById('chat-input').addEventListener('keydown', function(e) {
+            if (e.key === 'Enter') sendMessage();
+        });
+    </script>
+</body>
+</html>

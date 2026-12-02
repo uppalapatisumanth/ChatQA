@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Apex Care — Shadow DOM Portal</title>
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+    <div class="clinic-header">
+        <h1>Apex Shadow DOM Portal</h1>
+        <p>Web Components Modern Architecture</p>
+    </div>
+
+    <div style="max-width: 600px; margin: 20px auto; padding: 20px; background: white; border-radius: 8px;">
+        <h2>Patient Inquiries</h2>
+        <p>Our virtual assistant is embedded inside an open Shadow DOM web component below.</p>
+        
+        <!-- Web Component Host with Open Shadow Root -->
+        <div id="shadow-host"></div>
+    </div>
+
+    <script>
+        const host = document.getElementById('shadow-host');
+        const shadow = host.attachShadow({ mode: 'open' });
+
+        shadow.innerHTML = `
+            <style>
+                .chat-box {
+                    border: 1px solid #cbd5e1;
+                    border-radius: 8px;
+                    padding: 16px;
+                    background: #f8fafc;
+                    font-family: sans-serif;
+                }
+                .chat-title {
+                    font-weight: bold;
+                    font-size: 16px;
+                    color: #1e293b;
+                    margin-bottom: 12px;
+                }
+                .messages {
+                    height: 180px;
+                    overflow-y: auto;
+                    border: 1px solid #e2e8f0;
+                    background: white;
+                    padding: 10px;
+                    border-radius: 6px;
+                    margin-bottom: 12px;
+                    display: flex;
+                    flex-direction: column;
+                    gap: 8px;
+                }
+                .msg {
+                    padding: 8px 12px;
+                    border-radius: 6px;
+                    font-size: 14px;
+                    max-width: 80%;
+                }
+                .bot-msg {
+                    background: #e0f2fe;
+                    color: #0369a1;
+                    align-self: flex-start;
+                }
+                .user-msg {
+                    background: #dbeafe;
+                    color: #1d4ed8;
+                    align-self: flex-end;
+                }
+                .input-row {
+                    display: flex;
+                    gap: 8px;
+                }
+                input {
+                    flex: 1;
+                    padding: 8px 12px;
+                    border: 1px solid #cbd5e1;
+                    border-radius: 6px;
+                    font-size: 14px;
+                }
+                button {
+                    padding: 8px 16px;
+                    background: #0284c7;
+                    color: white;
+                    border: none;
+                    border-radius: 6px;
+                    cursor: pointer;
+                    font-weight: 600;
+                }
+                button:hover {
+                    background: #0369a1;
+                }
+            </style>
+            <div class="chat-box">
+                <div class="chat-title">Shadow Assistant</div>
+                <div class="messages" id="shadow-messages">
+                    <div class="msg bot-msg">Hello! Welcome to Apex Shadow Portal. How can I assist you with your health records?</div>
+                </div>
+                <div class="input-row">
+                    <input type="text" id="shadow-input" placeholder="Type message in shadow DOM..." autocomplete="off">
+                    <button id="shadow-send-btn">Send</button>
+                </div>
+            </div>
+        `;
+
+        const shadowInput = shadow.getElementById('shadow-input');
+        const shadowSendBtn = shadow.getElementById('shadow-send-btn');
+        const shadowMessages = shadow.getElementById('shadow-messages');
+
+        function appendShadowMessage(text, isUser) {
+            const div = document.createElement('div');
+            div.className = 'msg ' + (isUser ? 'user-msg' : 'bot-msg');
+            div.textContent = text;
+            shadowMessages.appendChild(div);
+            shadowMessages.scrollTop = shadowMessages.scrollHeight;
+        }
+
+        function handleShadowSend() {
+            const text = shadowInput.value.trim();
+            if (!text) return;
+            appendShadowMessage(text, true);
+            shadowInput.value = '';
+
+            setTimeout(() => {
+                let reply = "Your request has been processed within the secure Shadow DOM component. All records are updated.";
+                if (text.toLowerCase().includes('appointment') || text.toLowerCase().includes('schedule')) {
+                    reply = "We have received your appointment request. A clinic coordinator will confirm your time slot shortly.";
+                }
+                appendShadowMessage(reply, false);
+            }, 300);
+        }
+
+        shadowSendBtn.addEventListener('click', handleShadowSend);
+        shadowInput.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter') handleShadowSend();
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Apex Telehealth — Live Streaming Support</title>
+    <link rel="stylesheet" href="/static/style.css">
+    <style>
+        .typing-indicator {
+            display: inline-flex;
+            gap: 4px;
+            padding: 8px 12px;
+            background: #e2e8f0;
+            border-radius: 12px;
+            margin-bottom: 8px;
+            font-size: 13px;
+            color: #64748b;
+        }
+        .dot {
+            width: 6px;
+            height: 6px;
+            background: #94a3b8;
+            border-radius: 50%;
+            animation: blink 1.2s infinite;
+        }
+        @keyframes blink { 0%, 100% { opacity: 0.2; } 50% { opacity: 1; } }
+    </style>
+</head>
+<body>
+    <div class="clinic-header">
+        <h1>Apex Telehealth Care</h1>
+        <p>Real-Time Streaming Consultation Assistant</p>
+    </div>
+
+    <div id="chat-container">
+        <div class="chat-header">
+            <span class="status-indicator online"></span>
+            <span>Streaming Health Advisor</span>
+        </div>
+        
+        <div id="chat-messages">
+            <div class="message bot">
+                <div class="bubble">Hello! I am your AI health assistant. What questions do you have about your prescription or appointment today?</div>
+                <div class="time">Just now</div>
+            </div>
+        </div>
+
+        <div id="typing-area" style="display: none;">
+            <div class="typing-indicator">
+                <span>Advisor is typing</span>
+                <span class="dot"></span><span class="dot"></span><span class="dot"></span>
+            </div>
+        </div>
+
+        <div class="chat-input-row">
+            <input type="text" id="chat-input" placeholder="Type your inquiry here..." autocomplete="off">
+            <button id="send-btn">Send</button>
+        </div>
+    </div>
+
+    <script>
+        const input = document.getElementById('chat-input');
+        const sendBtn = document.getElementById('send-btn');
+        const messages = document.getElementById('chat-messages');
+        const typingArea = document.getElementById('typing-area');
+
+        function appendUserMessage(text) {
+            const div = document.createElement('div');
+            div.className = 'message user';
+            div.innerHTML = `<div class="bubble">${text}</div><div class="time">Just now</div>`;
+            messages.appendChild(div);
+            messages.scrollTop = messages.scrollHeight;
+        }
+
+        function streamBotReply(fullText) {
+            typingArea.style.display = 'block';
+            messages.scrollTop = messages.scrollHeight;
+
+            setTimeout(() => {
+                typingArea.style.display = 'none';
+                const div = document.createElement('div');
+                div.className = 'message bot';
+                const bubble = document.createElement('div');
+                bubble.className = 'bubble';
+                div.appendChild(bubble);
+                messages.appendChild(div);
+
+                const words = fullText.split(' ');
+                let idx = 0;
+                const interval = setInterval(() => {
+                    if (idx < words.length) {
+                        bubble.textContent += (idx === 0 ? '' : ' ') + words[idx];
+                        idx++;
+                        messages.scrollTop = messages.scrollHeight;
+                    } else {
+                        clearInterval(interval);
+                        const time = document.createElement('div');
+                        time.className = 'time';
+                        time.textContent = 'Just now';
+                        div.appendChild(time);
+                    }
+                }, 80);
+            }, 600);
+        }
+
+        function handleSend() {
+            const msg = input.value.trim();
+            if (!msg) return;
+            appendUserMessage(msg);
+            input.value = '';
+
+            const msgLower = msg.toLowerCase();
+            let reply = "Thank you for reaching out. Your prescription renewal request has been received and verified by our medical staff.";
+            if (msgLower.includes('appointment') || msgLower.includes('book') || msgLower.includes('schedule')) {
+                reply = "I would be happy to schedule your consultation. We have appointments available tomorrow morning at 10:00 AM or afternoon at 2:00 PM.";
+            } else if (msgLower.includes('hours') || msgLower.includes('open')) {
+                reply = "Our telehealth consultation clinic is available Monday through Friday from 8:00 AM to 6:00 PM.";
+            }
+            streamBotReply(reply);
+        }
+
+        sendBtn.addEventListener('click', handleSend);
+        input.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter') handleSend();
+        });
+    </script>
+</body>
+</html>

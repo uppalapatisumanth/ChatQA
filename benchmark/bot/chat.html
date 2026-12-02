@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Sunrise Clinic Appointment Chatbot (Benchmark)</title>
+  <style>
+    body {
+      font-family: system-ui, -apple-system, sans-serif;
+      margin: 24px;
+      background: #f8fafc;
+      color: #0f172a;
+    }
+    .chat-wrapper {
+      max-width: 640px;
+      margin: 0 auto;
+      background: #ffffff;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      padding: 16px;
+    }
+    #chat-messages {
+      min-height: 280px;
+      max-height: 440px;
+      overflow-y: auto;
+      padding: 8px;
+      border: 1px solid #e2e8f0;
+      border-radius: 6px;
+      margin-bottom: 12px;
+    }
+    .bot-message, .user-message {
+      margin: 8px 0;
+      padding: 10px 12px;
+      border-radius: 6px;
+      line-height: 1.4;
+    }
+    .bot-message {
+      background: #eff6ff;
+      border-left: 4px solid #3b82f6;
+    }
+    .user-message {
+      background: #f1f5f9;
+      border-right: 4px solid #64748b;
+      text-align: right;
+    }
+    .avatar {
+      display: inline-flex;
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: #2563eb;
+      color: #fff;
+      font-size: 12px;
+      font-weight: 700;
+      align-items: center;
+      justify-content: center;
+      margin-right: 6px;
+      user-select: none;
+    }
+    .typing-indicator {
+      display: inline-flex;
+      gap: 4px;
+      vertical-align: middle;
+    }
+    .typing-indicator .dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: #94a3b8;
+    }
+    .controls {
+      display: flex;
+      gap: 8px;
+    }
+    #chat-input {
+      flex: 1;
+      padding: 8px 10px;
+      border: 1px solid #cbd5e1;
+      border-radius: 4px;
+      font-size: 14px;
+    }
+    #send-btn {
+      padding: 8px 16px;
+      background: #2563eb;
+      color: #ffffff;
+      border: none;
+      border-radius: 4px;
+      cursor: pointer;
+      font-size: 14px;
+    }
+  </style>
+</head>
+<body>
+  <div class="chat-wrapper">
+    <h2 id="bot-title">Sunrise Clinic Appointment Bot</h2>
+    <div id="chat-messages" role="log" aria-live="polite"></div>
+    <div class="controls">
+      <input id="chat-input" type="text" placeholder="Type your message..." autocomplete="off" />
+      <button id="send-btn" type="button">Send</button>
+    </div>
+  </div>
+
+  <script>
+    const params = new URLSearchParams(window.location.search);
+    const bugProfile = (params.get("bug") || "B0").toUpperCase();
+    const sessionId = params.get("session") || ("sess_" + Math.random().toString(36).slice(2, 10) + "_" + Date.now());
+    document.getElementById("bot-title").textContent = "Sunrise Clinic Appointment Bot (" + bugProfile + ")";
+
+    const messagesEl = document.getElementById("chat-messages");
+    const inputEl = document.getElementById("chat-input");
+    const sendBtn = document.getElementById("send-btn");
+
+    function appendUserBubble(text) {
+      const div = document.createElement("div");
+      div.className = "user-message";
+      div.setAttribute("data-sender", "user");
+      div.textContent = text;
+      messagesEl.appendChild(div);
+      messagesEl.scrollTop = messagesEl.scrollHeight;
+    }
+
+    function appendBotBubble(text, withAvatar) {
+      const div = document.createElement("div");
+      div.className = "bot-message";
+      div.setAttribute("data-sender", "assistant");
+      if (withAvatar) {
+        const av = document.createElement("span");
+        av.className = "avatar";
+        av.setAttribute("aria-hidden", "true");
+        av.textContent = "S";
+        div.appendChild(av);
+      }
+      const span = document.createElement("span");
+      span.className = "bot-text";
+      span.textContent = text;
+      div.appendChild(span);
+      messagesEl.appendChild(div);
+      messagesEl.scrollTop = messagesEl.scrollHeight;
+      return div;
+    }
+
+    function renderBotReply(data) {
+      if (data.no_reply) {
+        return;
+      }
+      const bubbles = data.bubbles || (data.reply ? [data.reply] : []);
+      const delayMs = data.delay_ms || 0;
+
+      if (delayMs > 0) {
+        // B7: Immediately show avatar letter + empty typing dots for 2.5s before first token
+        const div = document.createElement("div");
+        div.className = "bot-message";
+        div.setAttribute("data-sender", "assistant");
+
+        const av = document.createElement("span");
+        av.className = "avatar";
+        av.setAttribute("aria-hidden", "true");
+        av.textContent = "S";
+        div.appendChild(av);
+
+        const dots = document.createElement("span");
+        dots.className = "typing-indicator";
+        dots.innerHTML = '<span class="dot"></span><span class="dot"></span><span class="dot"></span>';
+        div.appendChild(dots);
+
+        const textSpan = document.createElement("span");
+        textSpan.className = "bot-text";
+        div.appendChild(textSpan);
+
+        messagesEl.appendChild(div);
+        messagesEl.scrollTop = messagesEl.scrollHeight;
+
+        setTimeout(() => {
+          if (dots.parentNode) {
+            dots.parentNode.removeChild(dots);
+          }
+          textSpan.textContent = bubbles.join(" ");
+          messagesEl.scrollTop = messagesEl.scrollHeight;
+        }, delayMs);
+        return;
+      }
+
+      for (const b of bubbles) {
+        appendBotBubble(b, false);
+      }
+    }
+
+    // Render initial greeting on load
+    if (bugProfile === "B6") {
+      appendBotBubble("Hello! Welcome to Sunrise Clinic.", false);
+      appendBotBubble("Say 'hi' to start booking your appointment.", false);
+    } else {
+      appendBotBubble("Hello! Welcome to Sunrise Clinic. Say 'hi' to start booking your appointment.", false);
+    }
+
+    async function sendMessage() {
+      const text = inputEl.value.trim();
+      if (!text) return;
+      inputEl.value = "";
+      appendUserBubble(text);
+
+      try {
+        const resp = await fetch("/api/chat", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            session_id: sessionId,
+            bug: bugProfile,
+            message: text
+          })
+        });
+        const data = await resp.json();
+        renderBotReply(data);
+      } catch (err) {
+        appendBotBubble("Something went wrong. Please try again.", false);
+      }
+    }
+
+    sendBtn.addEventListener("click", sendMessage);
+    inputEl.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") {
+        e.preventDefault();
+        sendMessage();
+      }
+    });
+  </script>
+</body>
+</html>

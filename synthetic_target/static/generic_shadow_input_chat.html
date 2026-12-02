@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Shadow DOM Chat Target — Universal Input Fixture</title>
+</head>
+<body>
+  <h1>Shadow DOM Chatbot Support</h1>
+  <div id="shadow-host"></div>
+
+  <script>
+    const host = document.getElementById('shadow-host');
+    const shadow = host.attachShadow({ mode: 'open' });
+    shadow.innerHTML = `
+      <style>
+        .box { border: 1px solid #ddd; padding: 20px; border-radius: 8px; max-width: 500px; font-family: sans-serif; }
+        .msgs { height: 200px; overflow-y: auto; border: 1px solid #eee; padding: 10px; margin-bottom: 10px; }
+        .bubble { padding: 8px 12px; margin: 4px 0; border-radius: 6px; }
+        .bubble.assistant { background: #f0f0f0; }
+        .bubble.user { background: #2196f3; color: #fff; }
+        .controls { display: flex; gap: 8px; }
+        textarea { flex: 1; height: 36px; padding: 8px; }
+        button { padding: 0 16px; background: #2196f3; color: white; border: none; cursor: pointer; }
+      </style>
+      <div class="box">
+        <div class="msgs" role="log">
+          <div class="bubble assistant">Welcome to Shadow Bot!</div>
+        </div>
+        <div class="controls">
+          <textarea class="shadow-prompt-input" role="textbox" aria-label="Type your message" placeholder="Type your message..."></textarea>
+          <button class="shadow-send-btn" aria-label="Send">Send</button>
+        </div>
+      </div>
+    `;
+
+    const area = shadow.querySelector('.shadow-prompt-input');
+    const btn = shadow.querySelector('.shadow-send-btn');
+    const msgs = shadow.querySelector('.msgs');
+
+    function send() {
+      const val = (area.value || '').trim();
+      if (!val) return;
+      const u = document.createElement('div');
+      u.className = 'bubble user';
+      u.textContent = val;
+      msgs.appendChild(u);
+      area.value = '';
+
+      setTimeout(() => {
+        const b = document.createElement('div');
+        b.className = 'bubble assistant';
+        b.textContent = 'Shadow Bot confirmed: ' + val;
+        msgs.appendChild(b);
+      }, 200);
+    }
+
+    btn.addEventListener('click', send);
+    area.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' && !e.shiftKey) {
+        e.preventDefault();
+        send();
+      }
+    });
+  </script>
+</body>
+</html>

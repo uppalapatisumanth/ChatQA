@@ -1,0 +1,92 @@
+[
+  {
+    "provider": "Ollama",
+    "model": "qwen3:4b",
+    "tasks_evaluated": 4,
+    "first_response_latency_ms": 66120.29,
+    "average_latency_ms": 119490.9,
+    "total_execution_latency_ms": 477963.62,
+    "success_rate": 0.25,
+    "malformed_output_rate": 0.75,
+    "total_tokens": 668,
+    "details": [
+      {
+        "task": "NAVIGATION",
+        "success": true,
+        "malformed": false,
+        "latency_ms": 66120.29,
+        "tokens_in": 239,
+        "tokens_out": 429
+      },
+      {
+        "task": "CHATBOT_DISCOVERY",
+        "success": false,
+        "malformed": true,
+        "latency_ms": 136498.85,
+        "tokens_in": 0,
+        "tokens_out": 0
+      },
+      {
+        "task": "SIMULATED_USER",
+        "success": false,
+        "malformed": true,
+        "latency_ms": 144324.31,
+        "tokens_in": 0,
+        "tokens_out": 0
+      },
+      {
+        "task": "CONVERSATION_INTERPRETATION",
+        "success": false,
+        "malformed": true,
+        "latency_ms": 131020.17,
+        "tokens_in": 0,
+        "tokens_out": 0
+      }
+    ]
+  },
+  {
+    "provider": "MockProvider",
+    "model": "rule-engine",
+    "tasks_evaluated": 4,
+    "first_response_latency_ms": 3.77,
+    "average_latency_ms": 1.04,
+    "total_execution_latency_ms": 4.15,
+    "success_rate": 1.0,
+    "malformed_output_rate": 0.0,
+    "total_tokens": 122,
+    "details": [
+      {
+        "task": "NAVIGATION",
+        "success": true,
+        "malformed": false,
+        "latency_ms": 3.77,
+        "tokens_in": 27,
+        "tokens_out": 7
+      },
+      {
+        "task": "CHATBOT_DISCOVERY",
+        "success": true,
+        "malformed": false,
+        "latency_ms": 0.08,
+        "tokens_in": 16,
+        "tokens_out": 7
+      },
+      {
+        "task": "SIMULATED_USER",
+        "success": true,
+        "malformed": false,
+        "latency_ms": 0.21,
+        "tokens_in": 24,
+        "tokens_out": 13
+      },
+      {
+        "task": "CONVERSATION_INTERPRETATION",
+        "success": true,
+        "malformed": false,
+        "latency_ms": 0.09,
+        "tokens_in": 21,
+        "tokens_out": 7
+      }
+    ]
+  }
+]

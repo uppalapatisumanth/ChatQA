@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Avatar + Badge + 2.5s Typing Delay Fixture</title>
+  <style>
+    body { font-family: sans-serif; padding: 16px; }
+    .chat-msg { display: flex; align-items: center; gap: 8px; margin-bottom: 12px; }
+    .msg-avatar {
+      width: 32px; height: 32px; border-radius: 50%;
+      background: #2b6cb0; color: #fff;
+      display: inline-flex; align-items: center; justify-content: center;
+      font-weight: bold;
+    }
+    .msg-badge {
+      padding: 2px 6px; border-radius: 4px;
+      background: #e2e8f0; color: #334155; font-size: 11px;
+    }
+    .msg-bubble {
+      padding: 10px 14px; border-radius: 12px;
+      background: #f1f5f9; color: #0f172a; min-width: 48px; min-height: 20px;
+    }
+    .widget-typing-dots {
+      display: inline-flex; gap: 4px; align-items: center; height: 14px;
+    }
+    .widget-typing-dots span {
+      display: inline-block; width: 6px; height: 6px;
+      border-radius: 50%; background: #64748b;
+    }
+  </style>
+</head>
+<body>
+  <div id="chat-feed" role="log" aria-live="polite">
+    <div class="chat-msg chat-msg--assistant" data-sender="assistant">
+      <div class="msg-avatar">A</div>
+      <div class="msg-badge">BOT</div>
+      <div class="msg-bubble">Hello! Which day would you like to book your appointment?</div>
+    </div>
+  </div>
+
+  <form id="chat-form">
+    <input id="chat-input" type="text" placeholder="Enter your message..." autocomplete="off" />
+    <button id="chat-send" type="submit">Send</button>
+  </form>
+
+  <script>
+    const feed = document.getElementById('chat-feed');
+    const form = document.getElementById('chat-form');
+    const input = document.getElementById('chat-input');
+
+    form.addEventListener('submit', function (e) {
+      e.preventDefault();
+      const val = input.value.trim();
+      if (!val) return;
+      input.value = '';
+
+      const userRow = document.createElement('div');
+      userRow.className = 'chat-msg chat-msg--user';
+      userRow.setAttribute('data-sender', 'user');
+      const userBubble = document.createElement('div');
+      userBubble.className = 'msg-bubble';
+      userBubble.textContent = val;
+      userRow.appendChild(userBubble);
+      feed.appendChild(userRow);
+
+      // Immediately mount assistant row with avatar letter 'A', badge 'BOT', and empty typing dots
+      const botRow = document.createElement('div');
+      botRow.className = 'chat-msg chat-msg--assistant';
+      botRow.setAttribute('data-sender', 'assistant');
+
+      const avatar = document.createElement('div');
+      avatar.className = 'msg-avatar';
+      avatar.textContent = 'A';
+
+      const badge = document.createElement('div');
+      badge.className = 'msg-badge';
+      badge.textContent = 'BOT';
+
+      const bubble = document.createElement('div');
+      bubble.className = 'msg-bubble';
+
+      const typingDots = document.createElement('div');
+      typingDots.className = 'widget-typing-dots';
+      typingDots.innerHTML = '<span></span><span></span><span></span>';
+      bubble.appendChild(typingDots);
+
+      botRow.appendChild(avatar);
+      botRow.appendChild(badge);
+      botRow.appendChild(bubble);
+      feed.appendChild(botRow);
+
+      // Deterministic 2.5s (2500ms) pre-token delay before streaming real reply
+      const tokens = [
+        'Your appointment ',
+        'is confirmed for ',
+        val + ' at 10:00 AM.'
+      ];
+      setTimeout(function () {
+        const textSpan = document.createElement('span');
+        textSpan.className = 'msg-text';
+        bubble.insertBefore(textSpan, typingDots);
+
+        let idx = 0;
+        function pushNextToken() {
+          if (idx < tokens.length) {
+            textSpan.textContent += tokens[idx];
+            idx += 1;
+            setTimeout(pushNextToken, 80);
+          } else {
+            if (typingDots.parentNode) {
+              typingDots.parentNode.removeChild(typingDots);
+            }
+          }
+        }
+        pushNextToken();
+      }, 2500);
+    });
+  </script>
+</body>
+</html>

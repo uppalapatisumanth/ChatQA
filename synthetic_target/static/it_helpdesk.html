@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>CloudDesk Enterprise IT Helpdesk</title>
+<style>
+  body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; margin: 0; background: #263238; color: #eceff1; }
+  header { background: #1c2429; padding: 20px 40px; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #37474f; }
+  .logo { font-size: 20px; font-weight: bold; color: #4fc3f7; }
+  .container { max-width: 1100px; margin: 30px auto; padding: 0 20px; display: grid; grid-template-columns: 1fr 380px; gap: 30px; }
+  .policy-card { background: #37474f; padding: 25px; border-radius: 8px; box-shadow: 0 2px 8px rgba(0,0,0,0.3); }
+  .policy-card h2 { color: #81d4fa; margin-top: 0; }
+  .kb-links a { display: block; color: #4fc3f7; margin-top: 10px; text-decoration: none; }
+  .frame-wrapper { background: #1c2429; padding: 15px; border-radius: 10px; box-shadow: 0 4px 16px rgba(0,0,0,0.4); border: 1px solid #455a64; }
+  iframe { width: 100%; height: 460px; border: none; border-radius: 6px; }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">CloudDesk Global IT Operations</div>
+  <div>Employee Portal: Engineering & Ops</div>
+</header>
+
+<div class="container">
+  <div class="policy-card">
+    <h2>VPN & Production Escalation Policy (REQ-HELPDESK-01)</h2>
+    <p>To request high-priority VPN access or production environment escalation, employees must supply their <strong>Employee ID</strong> (e.g. <code>EMP-4081</code>) and their <strong>Manager's Email Address</strong> for verification.</p>
+    <p>High-priority tickets will strictly not be dispatched without manager verification.</p>
+
+    <div class="kb-links">
+      <h3>Self-Service Knowledge Base:</h3>
+      <a href="#vpn-setup">Standard VPN Setup Guide</a>
+      <a href="#wifi">Corporate Wi-Fi Certificate Renewal</a>
+      <a href="#slack">Slack & Email Account Provisioning</a>
+    </div>
+  </div>
+
+  <div class="frame-wrapper">
+    <iframe id="it-support-frame" title="IT Helpdesk Live Chat" src="/it_chat_frame"></iframe>
+  </div>
+</div>
+
+<script>
+  const urlParams = new URLSearchParams(window.location.search);
+  const mode = urlParams.get('mode');
+  if (mode) {
+    const frame = document.getElementById('it-support-frame');
+    if (frame) {
+      frame.src = '/it_chat_frame?mode=' + encodeURIComponent(mode);
+    }
+  }
+</script>
+</body>
+</html>

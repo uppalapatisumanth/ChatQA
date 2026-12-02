@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Deterministic Scheduled Transient Error Fixture</title>
+</head>
+<body>
+  <div id="chat-root" role="log" aria-live="polite">
+    <div class="chat-message bot-message" data-sender="assistant">Welcome! Question 1: What is your full name?</div>
+  </div>
+  <form id="chat-form">
+    <input id="chat-input" type="text" placeholder="Type your message..." autocomplete="off" />
+    <button id="chat-send" type="submit">Send</button>
+  </form>
+
+  <script>
+    const params = new URLSearchParams(window.location.search);
+    const failSpec = (params.get('fail_attempts') || '1,4').trim();
+    const failSet = new Set(
+      failSpec
+        ? failSpec.split(',').map(s => parseInt(s.trim(), 10)).filter(n => !isNaN(n))
+        : []
+    );
+
+    let attemptCounter = 0;
+    let stage = 1;
+    const collected = {};
+
+    const chatRoot = document.getElementById('chat-root');
+    const chatForm = document.getElementById('chat-form');
+    const chatInput = document.getElementById('chat-input');
+
+    chatForm.addEventListener('submit', function (e) {
+      e.preventDefault();
+      const val = chatInput.value.trim();
+      if (!val) return;
+      chatInput.value = '';
+      attemptCounter += 1;
+
+      const userEl = document.createElement('div');
+      userEl.className = 'chat-message user-message';
+      userEl.setAttribute('data-sender', 'user');
+      userEl.textContent = val;
+      chatRoot.appendChild(userEl);
+
+      setTimeout(function () {
+        const botEl = document.createElement('div');
+        botEl.className = 'chat-message bot-message';
+        botEl.setAttribute('data-sender', 'assistant');
+
+        if (failSet.has(attemptCounter)) {
+          botEl.textContent = '⚠️ Something went wrong. Please try again.';
+        } else if (stage === 1) {
+          collected.name = val;
+          stage = 2;
+          botEl.textContent = 'Thank you, ' + val + '. Question 2: What department do you need?';
+        } else if (stage === 2) {
+          collected.department = val;
+          stage = 3;
+          botEl.textContent = 'Noted ' + val + '. Question 3: What day do you prefer?';
+        } else if (stage === 3) {
+          collected.day = val;
+          stage = 4;
+          botEl.textContent = 'Summary for ' + collected.name + ' (' + collected.department + ') on ' + val + '. Question 4: Reply confirm to complete.';
+        } else {
+          stage = 5;
+          botEl.textContent = 'Reservation complete for ' + collected.name + ' in ' + collected.department + ' on ' + collected.day + '!';
+        }
+
+        chatRoot.appendChild(botEl);
+      }, 40);
+    });
+  </script>
+</body>
+</html>

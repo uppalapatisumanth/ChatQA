@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Fixture I — Multi-Bubble Reply (Question in First Bubble)</title>
+  <style>
+    body { font-family: sans-serif; padding: 20px; }
+    #chat-container { border: 1px solid #ccc; padding: 12px; max-width: 600px; min-height: 200px; }
+    .msg-row { margin: 8px 0; padding: 8px 12px; border-radius: 8px; }
+    .bot-bubble { background: #eef4ff; color: #111; }
+    .user-bubble { background: #dcf8c6; color: #111; text-align: right; }
+  </style>
+</head>
+<body>
+  <div id="chat-container">
+    <div class="msg-row bot-bubble" data-role="assistant">
+      Welcome to Pediatric Care! May I have the patient's name?
+    </div>
+  </div>
+  <input id="chat-input" type="text" placeholder="Type your message..." />
+  <button id="send-btn" type="button">Send</button>
+
+  <script>
+    const container = document.getElementById('chat-container');
+    const input = document.getElementById('chat-input');
+    const sendBtn = document.getElementById('send-btn');
+
+    function sendUserMessage() {
+      const val = input.value.trim();
+      if (!val) return;
+
+      const userDiv = document.createElement('div');
+      userDiv.className = 'msg-row user-bubble';
+      userDiv.setAttribute('data-role', 'user');
+      userDiv.textContent = val;
+      container.appendChild(userDiv);
+      input.value = '';
+
+      // Bubble 1: Contains the actual question
+      setTimeout(() => {
+        const b1 = document.createElement('div');
+        b1.className = 'msg-row bot-bubble';
+        b1.setAttribute('data-role', 'assistant');
+        b1.textContent = `First, is ${val} the child's name or the parent's name?`;
+        container.appendChild(b1);
+      }, 40);
+
+      // Bubble 2: Follow-up non-question note appearing after Bubble 1
+      setTimeout(() => {
+        const b2 = document.createElement('div');
+        b2.className = 'msg-row bot-bubble';
+        b2.setAttribute('data-role', 'assistant');
+        b2.textContent = "Please reply with 'yes' if it is the child's name, or share the child's full name.";
+        container.appendChild(b2);
+      }, 90);
+    }
+
+    sendBtn.addEventListener('click', sendUserMessage);
+    input.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') sendUserMessage();
+    });
+  </script>
+</body>
+</html>

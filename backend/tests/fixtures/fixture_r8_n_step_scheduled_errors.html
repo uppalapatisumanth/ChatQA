@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Deterministic N-Step Scheduled Transient Error Fixture</title>
+</head>
+<body>
+  <div id="chat-root" role="log" aria-live="polite"></div>
+  <form id="chat-form">
+    <input id="chat-input" type="text" placeholder="Type your message..." autocomplete="off" />
+    <button id="chat-send" type="submit">Send</button>
+  </form>
+
+  <script>
+    // Query params:
+    //   steps=<N>                  number of logical questions (default 16)
+    //   fail_attempts=<a,b,...>    1-based global send-attempt numbers that receive
+    //                              a transient error bubble instead of advancing.
+    const params = new URLSearchParams(window.location.search);
+    const totalSteps = parseInt(params.get('steps') || '16', 10);
+    const failSpec = (params.get('fail_attempts') || '').trim();
+    const failSet = new Set(
+      failSpec
+        ? failSpec.split(',').map(s => parseInt(s.trim(), 10)).filter(n => !isNaN(n))
+        : []
+    );
+
+    let attemptCounter = 0;
+    let stage = 1;
+
+    const chatRoot = document.getElementById('chat-root');
+    const chatForm = document.getElementById('chat-form');
+    const chatInput = document.getElementById('chat-input');
+
+    function questionText(k) {
+      return 'Question ' + k + ' of ' + totalSteps + ': Please provide answer number ' + k + '.';
+    }
+
+    function addBot(text) {
+      const botEl = document.createElement('div');
+      botEl.className = 'chat-message bot-message';
+      botEl.setAttribute('data-sender', 'assistant');
+      botEl.textContent = text;
+      chatRoot.appendChild(botEl);
+    }
+
+    addBot('Welcome! ' + questionText(1));
+
+    chatForm.addEventListener('submit', function (e) {
+      e.preventDefault();
+      const val = chatInput.value.trim();
+      if (!val) return;
+      chatInput.value = '';
+      attemptCounter += 1;
+      const thisAttempt = attemptCounter;
+
+      const userEl = document.createElement('div');
+      userEl.className = 'chat-message user-message';
+      userEl.setAttribute('data-sender', 'user');
+      userEl.textContent = val;
+      chatRoot.appendChild(userEl);
+
+      setTimeout(function () {
+        if (failSet.has(thisAttempt)) {
+          addBot('\u26A0\uFE0F Something went wrong. Please try again.');
+          return;
+        }
+        if (stage < totalSteps) {
+          stage += 1;
+          addBot('Recorded "' + val + '". ' + questionText(stage));
+        } else {
+          stage = totalSteps + 1;
+          addBot('All ' + totalSteps + ' answers recorded. Session complete.');
+        }
+      }, 40);
+    });
+  </script>
+</body>
+</html>
