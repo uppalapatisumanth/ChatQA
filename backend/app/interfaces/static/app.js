@@ -615,11 +615,9 @@ function renderSuiteResults() {
   tbody.innerHTML = state.suiteResults
     .map((r) => {
       const ok = r.verdict === "PASS" || r.verdict === "GOAL_ACHIEVED";
-      const bugPills = r.bug_types.length
-        ? r.bug_types.map((c) => {
-            const m = getBugTypeMeta({ defect_type: c });
-            return `<span class="bug-pill ${m.cls}">${m.icon} ${escapeHtml(m.label)}</span>`;
-          }).join(" ")
+      const uniqueMeta = [...new Map((r.bug_types || []).map((c) => { const m = getBugTypeMeta({ defect_type: c }); return [m.code, m]; })).values()];
+      const bugPills = uniqueMeta.length
+        ? uniqueMeta.map((m) => `<span class="bug-pill ${m.cls}">${m.icon} ${escapeHtml(m.label)}</span>`).join(" ")
         : `<span class="muted-sm">None</span>`;
       return `<tr>
         <td><strong>${escapeHtml(truncate(r.scenario, 46))}</strong><div class="mono muted-sm">${escapeHtml(r.execution_id)}</div></td>
@@ -1337,11 +1335,8 @@ async function loadRecentRuns() {
     .map((r) => {
       const verdict = r.stop_condition || "DONE";
       const cls = verdict === "PASS" || verdict === "GOAL_ACHIEVED" ? "tag-pass" : "tag-fail";
-      const bugPills = (r.bug_types || [])
-        .map((bt) => {
-          const m = getBugTypeMeta({ defect_type: bt });
-          return `<span class="bug-pill ${m.cls}">${m.icon} ${escapeHtml(m.label)}</span>`;
-        })
+      const bugPills = [...new Map((r.bug_types || []).map((bt) => { const m = getBugTypeMeta({ defect_type: bt }); return [m.code, m]; })).values()]
+        .map((m) => `<span class="bug-pill ${m.cls}">${m.icon} ${escapeHtml(m.label)}</span>`)
         .join(" ");
       return `
         <div class="history-card">
